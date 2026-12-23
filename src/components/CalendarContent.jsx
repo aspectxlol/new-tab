@@ -25,7 +25,7 @@ export default function CalendarContent({
       {status === "setup" && (
         <p className="calendar-message">
           Add a Google OAuth client ID to enable calendar access. See “Enable
-          Google Calendar” in the README.
+          Google Calendar and Tasks” in DEVELOPER_GUIDE.md.
         </p>
       )}
       {status === "unavailable" && (

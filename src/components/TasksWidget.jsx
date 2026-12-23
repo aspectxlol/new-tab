@@ -165,7 +165,7 @@ export default function TasksWidget({ authRevision, onAuthChange }) {
         {status === "setup" && (
           <p className="calendar-message">
             Add a Google OAuth client ID to enable Google Tasks. See “Enable
-            Google Calendar” in the README.
+            Google Calendar and Tasks” in DEVELOPER_GUIDE.md.
           </p>
         )}
         {status === "unavailable" && (
