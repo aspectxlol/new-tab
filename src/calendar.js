@@ -165,8 +165,9 @@ export function normalizeCalendarList(items) {
           : calendarId,
       selected: calendar.selected === true,
     };
-    if (isValidHexColor(calendar.backgroundColor)) {
-      normalizedCalendar.color = calendar.backgroundColor;
+    const color = calendar.backgroundColor ?? calendar.color;
+    if (isValidHexColor(color)) {
+      normalizedCalendar.color = color;
     }
     calendars.push(normalizedCalendar);
   }
