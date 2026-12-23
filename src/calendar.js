@@ -2,8 +2,9 @@ const CALENDAR_API_URL = "https://www.googleapis.com/calendar/v3";
 const MAX_AGENDA_EVENTS = 5;
 const MAX_CONCURRENT_CALENDARS = 5;
 const CALENDAR_CACHE_STALE_TIME_MS = 5 * 60 * 1000;
-const MAX_CACHED_AGENDAS = 8;
-const agendaCache = new Map();
+const MAX_CACHED_CALENDARS = 50;
+let calendarListCache;
+const calendarEventsCache = new Map();
 
 export class CalendarAuthError extends Error {
   constructor(message) {
@@ -20,34 +21,94 @@ export class CalendarApiError extends Error {
   }
 }
 
-function getCalendarCacheKey(selectedCalendarIds) {
-  if (selectedCalendarIds == null) return "default";
-  return JSON.stringify([...new Set(selectedCalendarIds)].sort());
+function isCacheEntryStale(entry) {
+  return Date.now() - entry.cachedAt >= CALENDAR_CACHE_STALE_TIME_MS;
 }
 
-export function getCachedCalendarAgenda(selectedCalendarIds) {
-  const key = getCalendarCacheKey(selectedCalendarIds);
-  const cached = agendaCache.get(key);
-  if (!cached) return null;
-
-  agendaCache.delete(key);
-  agendaCache.set(key, cached);
+function getCachedCalendarList() {
+  if (!calendarListCache) return null;
   return {
-    agenda: cached.agenda,
-    isStale: Date.now() - cached.cachedAt >= CALENDAR_CACHE_STALE_TIME_MS,
+    calendars: calendarListCache.calendars,
+    isStale: isCacheEntryStale(calendarListCache),
   };
 }
 
-function cacheCalendarAgenda(key, agenda) {
-  agendaCache.delete(key);
-  agendaCache.set(key, { agenda, cachedAt: Date.now() });
-  if (agendaCache.size > MAX_CACHED_AGENDAS) {
-    agendaCache.delete(agendaCache.keys().next().value);
+function cacheCalendarList(calendars) {
+  calendarListCache = { calendars, cachedAt: Date.now() };
+}
+
+function getCachedCalendarEvents(calendarId) {
+  const cached = calendarEventsCache.get(calendarId);
+  if (!cached) return null;
+  calendarEventsCache.delete(calendarId);
+  calendarEventsCache.set(calendarId, cached);
+  return {
+    ...cached,
+    isStale: isCacheEntryStale(cached),
+  };
+}
+
+function cacheCalendarEvents(calendarId, events, unavailable = false) {
+  calendarEventsCache.delete(calendarId);
+  calendarEventsCache.set(calendarId, {
+    events,
+    unavailable,
+    cachedAt: Date.now(),
+  });
+  if (calendarEventsCache.size > MAX_CACHED_CALENDARS) {
+    calendarEventsCache.delete(calendarEventsCache.keys().next().value);
   }
 }
 
+export function getCachedCalendarAgenda(selectedCalendarIds) {
+  const cachedList = getCachedCalendarList();
+  if (!cachedList) return null;
+
+  const selectedIds =
+    selectedCalendarIds == null ? null : new Set(selectedCalendarIds);
+  const selectedCalendars = selectedIds
+    ? cachedList.calendars.filter((calendar) => selectedIds.has(calendar.id))
+    : cachedList.calendars.filter((calendar) => calendar.selected);
+  const cachedCalendars = selectedCalendars
+    .map((calendar) => ({
+      calendar,
+      cached: getCachedCalendarEvents(calendar.id),
+    }))
+    .filter(({ cached }) => cached);
+
+  if (selectedCalendars.length > 0 && cachedCalendars.length === 0) return null;
+
+  const events = [];
+  const unavailableCalendars = [];
+  for (const { calendar, cached } of cachedCalendars) {
+    if (cached.unavailable) unavailableCalendars.push(calendar.summary);
+    events.push(
+      ...cached.events.map((event) => {
+        const eventData = { ...event, calendarName: calendar.summary };
+        if (calendar.color) eventData.color = calendar.color;
+        else delete eventData.color;
+        return eventData;
+      }),
+    );
+  }
+  events.sort((left, right) => Date.parse(left.start) - Date.parse(right.start));
+
+  return {
+    agenda: {
+      calendars: cachedList.calendars,
+      events: events.slice(0, MAX_AGENDA_EVENTS),
+      unavailableCalendars,
+    },
+    isStale:
+      cachedList.isStale ||
+      cachedCalendars.length < selectedCalendars.length ||
+      cachedCalendars.some(({ cached }) => cached.isStale),
+  };
+}
+
 export function clearCalendarAgendaCache() {
-  agendaCache.clear();
+  calendarListCache = undefined;
+  calendarEventsCache.clear();
 }
 
 export function getCalendarSetupIssue() {
@@ -71,6 +132,10 @@ function isValidAllDayDate(value) {
   );
 }
 
+function isValidHexColor(value) {
+  return typeof value === "string" && /^#[\da-f]{6}$/i.test(value);
+}
+
 export function normalizeCalendarList(items) {
   if (!Array.isArray(items)) {
     throw new CalendarApiError("Google Calendar returned an invalid response.");
@@ -92,14 +157,18 @@ export function normalizeCalendarList(items) {
     }
 
     seenIds.add(calendarId);
-    calendars.push({
+    const normalizedCalendar = {
       id: calendarId,
       summary:
         typeof calendar.summary === "string" && calendar.summary.trim()
           ? calendar.summary.trim().slice(0, 160)
           : calendarId,
       selected: calendar.selected === true,
-    });
+    };
+    if (isValidHexColor(calendar.backgroundColor)) {
+      normalizedCalendar.color = calendar.backgroundColor;
+    }
+    calendars.push(normalizedCalendar);
   }
   return calendars;
 }
@@ -135,6 +204,7 @@ export function normalizeCalendarEvents(items, calendar) {
               : "Untitled event",
           start: start.dateTime,
           allDay: false,
+          ...(calendar.color ? { color: calendar.color } : {}),
         };
       }
 
@@ -152,6 +222,7 @@ export function normalizeCalendarEvents(items, calendar) {
               : "Untitled event",
           start: start.date,
           allDay: true,
+          ...(calendar.color ? { color: calendar.color } : {}),
         };
       }
 
@@ -269,6 +340,26 @@ async function requestEvents(token, calendar, signal) {
   );
 }
 
+async function loadCalendarEvents(token, calendar, signal, forceRefresh) {
+  const cached = getCachedCalendarEvents(calendar.id);
+  if (!forceRefresh && cached && !cached.isStale) return cached;
+
+  try {
+    const events = await requestEvents(token, calendar, signal);
+    cacheCalendarEvents(calendar.id, events);
+    return { events, unavailable: false };
+  } catch (error) {
+    if (
+      error instanceof CalendarApiError &&
+      [403, 404].includes(error.status)
+    ) {
+      cacheCalendarEvents(calendar.id, [], true);
+      return { events: [], unavailable: true };
+    }
+    throw error;
+  }
+}
+
 export async function loadCalendarAgenda({
   selectedCalendarIds,
   interactive = false,
@@ -283,19 +374,19 @@ export async function loadCalendarAgenda({
     throw error;
   }
 
-  const cacheKey = getCalendarCacheKey(selectedCalendarIds);
-  const cached = getCachedCalendarAgenda(selectedCalendarIds);
-  if (!forceRefresh && cached && !cached.isStale) return cached.agenda;
-
   try {
-    const calendars = await requestCalendars(token, signal);
+    const cachedList = getCachedCalendarList();
+    let calendars = cachedList?.calendars;
+    if (forceRefresh || !cachedList || cachedList.isStale) {
+      calendars = await requestCalendars(token, signal);
+      cacheCalendarList(calendars);
+    }
+
     const selectedIds =
       selectedCalendarIds == null ? null : new Set(selectedCalendarIds);
     const selectedCalendars = selectedIds
       ? calendars.filter((calendar) => selectedIds.has(calendar.id))
       : calendars.filter((calendar) => calendar.selected);
-    const events = [];
-    const unavailableCalendars = [];
 
     for (
       let index = 0;
@@ -308,34 +399,19 @@ export async function loadCalendarAgenda({
       );
       const results = await Promise.allSettled(
         batchCalendars.map((calendar) =>
-          requestEvents(token, calendar, signal),
+          loadCalendarEvents(token, calendar, signal, forceRefresh),
         ),
       );
 
-      results.forEach((result, resultIndex) => {
-        if (result.status === "fulfilled") {
-          events.push(...result.value);
-        } else if (
-          result.reason instanceof CalendarApiError &&
-          [403, 404].includes(result.reason.status)
-        ) {
-          unavailableCalendars.push(batchCalendars[resultIndex].summary);
-        } else {
-          throw result.reason;
-        }
-      });
+      const failure = results.find((result) => result.status === "rejected");
+      if (failure) throw failure.reason;
     }
 
-    events.sort(
-      (left, right) => Date.parse(left.start) - Date.parse(right.start),
+    const cachedAgenda = getCachedCalendarAgenda(selectedCalendarIds);
+    if (cachedAgenda) return cachedAgenda.agenda;
+    throw new CalendarApiError(
+      "Google Calendar returned an invalid response.",
     );
-    const agenda = {
-      calendars,
-      events: events.slice(0, MAX_AGENDA_EVENTS),
-      unavailableCalendars,
-    };
-    cacheCalendarAgenda(cacheKey, agenda);
-    return agenda;
   } catch (error) {
     if (error instanceof CalendarApiError && error.status === 401) {
       await removeCachedToken(token);

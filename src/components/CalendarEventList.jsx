@@ -31,6 +31,11 @@ export default function CalendarEventList({ events }) {
         <li
           className="calendar-event"
           key={`${event.calendarId}:${event.id}`}
+          style={
+            event.color
+              ? { "--calendar-event-color": event.color }
+              : undefined
+          }
         >
           <time dateTime={event.start}>{formatEventStart(event)}</time>
           <div className="calendar-event-details">

@@ -211,7 +211,7 @@ test("loads and merges upcoming events from every available calendar", async (t)
   assert.equal(agenda.events[0].calendarName, "Personal");
 });
 
-test("caches agendas for five minutes, supports refresh, and clears on disconnect", async (t) => {
+test("caches each calendar's events for five minutes, supports refresh, and clears on disconnect", async (t) => {
   let requestCount = 0;
   const originalNow = Date.now;
   let now = originalNow();
@@ -230,47 +230,79 @@ test("caches agendas for five minutes, supports refresh, and clears on disconnec
     async (url) => {
       requestCount += 1;
       const requestUrl = new URL(url);
-      return requestUrl.pathname.endsWith("/users/me/calendarList")
-        ? jsonResponse({
-            items: [{ id: "primary", summary: "Personal", selected: true }],
-          })
-        : jsonResponse({
-            items: [
-              event(
-                "planning",
-                "Planning",
-                new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-              ),
-            ],
-          });
+      if (requestUrl.pathname.endsWith("/users/me/calendarList")) {
+        return jsonResponse({
+          items: [
+            {
+              id: "primary",
+              summary: "Personal",
+              selected: true,
+              backgroundColor: "#7986cb",
+            },
+            {
+              id: "work",
+              summary: "Work",
+              backgroundColor: "#0b8043",
+            },
+          ],
+        });
+      }
+
+      const calendarId = decodeURIComponent(
+        requestUrl.pathname.split("/").at(-2),
+      );
+      return jsonResponse({
+        items: [
+          event(
+            `${calendarId}-planning`,
+            "Planning",
+            new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+          ),
+        ],
+      });
     },
   );
 
-  const selectedCalendarIds = ["primary"];
-  const firstAgenda = await loadCalendarAgenda({ selectedCalendarIds });
-  const cachedAgenda = await loadCalendarAgenda({ selectedCalendarIds });
+  const primaryCalendarIds = ["primary"];
+  const firstAgenda = await loadCalendarAgenda({
+    selectedCalendarIds: primaryCalendarIds,
+  });
+  const cachedAgenda = await loadCalendarAgenda({
+    selectedCalendarIds: primaryCalendarIds,
+  });
 
   assert.deepEqual(cachedAgenda, firstAgenda);
   assert.equal(requestCount, 2);
   assert.equal(
-    getCachedCalendarAgenda(selectedCalendarIds).isStale,
+    getCachedCalendarAgenda(primaryCalendarIds).isStale,
     false,
   );
+  assert.equal(firstAgenda.events[0].color, "#7986cb");
 
-  await loadCalendarAgenda({ selectedCalendarIds, forceRefresh: true });
-  assert.equal(requestCount, 4);
+  const workAgenda = await loadCalendarAgenda({
+    selectedCalendarIds: ["work"],
+  });
+  assert.equal(workAgenda.events[0].calendarId, "work");
+  assert.equal(workAgenda.events[0].color, "#0b8043");
+  assert.equal(requestCount, 3);
+
+  await loadCalendarAgenda({ selectedCalendarIds: primaryCalendarIds });
+  assert.equal(requestCount, 3);
+
+  await loadCalendarAgenda({
+    selectedCalendarIds: primaryCalendarIds,
+    forceRefresh: true,
+  });
+  assert.equal(requestCount, 5);
 
   now += 5 * 60 * 1000;
-  assert.equal(getCachedCalendarAgenda(selectedCalendarIds).isStale, true);
-  await loadCalendarAgenda({ selectedCalendarIds });
-  assert.equal(requestCount, 6);
-  assert.equal(
-    getCachedCalendarAgenda(selectedCalendarIds).isStale,
-    false,
-  );
+  assert.equal(getCachedCalendarAgenda(primaryCalendarIds).isStale, true);
+  await loadCalendarAgenda({ selectedCalendarIds: primaryCalendarIds });
+  assert.equal(requestCount, 7);
+  assert.equal(getCachedCalendarAgenda(primaryCalendarIds).isStale, false);
 
   await disconnectCalendar();
-  assert.equal(getCachedCalendarAgenda(selectedCalendarIds), null);
+  assert.equal(getCachedCalendarAgenda(primaryCalendarIds), null);
 });
 
 test("only requests events from selected calendars", async (t) => {

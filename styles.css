@@ -1083,7 +1083,7 @@ kbd {
   min-height: 34px;
   align-items: center;
   padding: 6px 0 6px 11px;
-  border-left: 2px solid var(--highlight);
+  border-left: 2px solid var(--calendar-event-color, var(--highlight));
   grid-template-columns: minmax(102px, auto) minmax(0, 1fr);
   gap: 12px;
 }
