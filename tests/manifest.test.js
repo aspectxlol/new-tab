@@ -14,12 +14,16 @@ test("requests read-only access to calendars and their events when configured", 
   const manifest = createManifest("test-client.apps.googleusercontent.com");
 
   assert.ok(manifest.permissions.includes("identity"));
-  assert.deepEqual(manifest.host_permissions, ["https://www.googleapis.com/*"]);
+  assert.deepEqual(manifest.host_permissions, [
+    "https://www.googleapis.com/*",
+    "https://tasks.googleapis.com/*",
+  ]);
   assert.deepEqual(manifest.oauth2, {
     client_id: "test-client.apps.googleusercontent.com",
     scopes: [
       "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
       "https://www.googleapis.com/auth/calendar.events.readonly",
+      "https://www.googleapis.com/auth/tasks.readonly",
     ],
   });
 });

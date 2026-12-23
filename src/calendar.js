@@ -1,3 +1,13 @@
+import {
+  clearGoogleAuthTokens,
+  getGoogleAuthToken,
+  getGoogleSetupIssue,
+  GoogleAuthError as CalendarAuthError,
+  removeGoogleAuthToken,
+} from "./googleAuth.js";
+
+export { CalendarAuthError, getGoogleSetupIssue as getCalendarSetupIssue };
+
 const CALENDAR_API_URL = "https://www.googleapis.com/calendar/v3";
 const MAX_AGENDA_EVENTS = 5;
 const MAX_CONCURRENT_CALENDARS = 5;
@@ -5,13 +15,6 @@ const CALENDAR_CACHE_STALE_TIME_MS = 5 * 60 * 1000;
 const MAX_CACHED_CALENDARS = 50;
 let calendarListCache;
 const calendarEventsCache = new Map();
-
-export class CalendarAuthError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = "CalendarAuthError";
-  }
-}
 
 export class CalendarApiError extends Error {
   constructor(message, status) {
@@ -109,19 +112,6 @@ export function getCachedCalendarAgenda(selectedCalendarIds) {
 export function clearCalendarAgendaCache() {
   calendarListCache = undefined;
   calendarEventsCache.clear();
-}
-
-export function getCalendarSetupIssue() {
-  const chromeApi = globalThis.chrome;
-  if (!chromeApi?.runtime?.getManifest) {
-    return "extension";
-  }
-  const manifest = chromeApi.runtime.getManifest();
-  if (!manifest.oauth2?.client_id) {
-    return "configuration";
-  }
-  if (!chromeApi.identity) return "extension";
-  return null;
 }
 
 function isValidAllDayDate(value) {
@@ -233,38 +223,6 @@ export function normalizeCalendarEvents(items, calendar) {
     .slice(0, MAX_AGENDA_EVENTS);
 }
 
-function getAuthToken(interactive) {
-  const chromeApi = globalThis.chrome;
-  if (!chromeApi?.identity || !chromeApi?.runtime) {
-    return Promise.reject(
-      new CalendarAuthError("Google Calendar is only available in Chrome."),
-    );
-  }
-
-  return new Promise((resolve, reject) => {
-    chromeApi.identity.getAuthToken({ interactive }, (token) => {
-      const error = chromeApi.runtime.lastError;
-      if (error) {
-        reject(new CalendarAuthError(error.message));
-      } else if (typeof token !== "string" || !token) {
-        reject(new CalendarAuthError("Google sign-in is required."));
-      } else {
-        resolve(token);
-      }
-    });
-  });
-}
-
-function removeCachedToken(token) {
-  return new Promise((resolve, reject) => {
-    chrome.identity.removeCachedAuthToken({ token }, () => {
-      const error = chrome.runtime.lastError;
-      if (error) reject(new CalendarAuthError(error.message));
-      else resolve();
-    });
-  });
-}
-
 async function requestJson(url, token, signal, errorMessage) {
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -369,7 +327,7 @@ export async function loadCalendarAgenda({
 } = {}) {
   let token;
   try {
-    token = await getAuthToken(interactive);
+    token = await getGoogleAuthToken(interactive);
   } catch (error) {
     if (error instanceof CalendarAuthError) clearCalendarAgendaCache();
     throw error;
@@ -415,29 +373,14 @@ export async function loadCalendarAgenda({
     );
   } catch (error) {
     if (error instanceof CalendarApiError && error.status === 401) {
-      await removeCachedToken(token);
+      await removeGoogleAuthToken(token);
       clearCalendarAgendaCache();
     }
     throw error;
   }
 }
 
-export function disconnectCalendar() {
-  const chromeApi = globalThis.chrome;
-  if (!chromeApi?.identity || !chromeApi?.runtime) {
-    return Promise.reject(
-      new CalendarAuthError("Google Calendar is only available in Chrome."),
-    );
-  }
-
-  return new Promise((resolve, reject) => {
-    chromeApi.identity.clearAllCachedAuthTokens(() => {
-      const error = chromeApi.runtime.lastError;
-      if (error) reject(new CalendarAuthError(error.message));
-      else {
-        clearCalendarAgendaCache();
-        resolve();
-      }
-    });
-  });
+export async function disconnectCalendar() {
+  await clearGoogleAuthTokens();
+  clearCalendarAgendaCache();
 }

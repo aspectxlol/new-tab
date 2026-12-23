@@ -1,7 +1,7 @@
 import { defineManifest } from "@crxjs/vite-plugin";
 
 export default function createManifest(calendarClientId) {
-  const calendarConfigured = Boolean(calendarClientId);
+  const googleConfigured = Boolean(calendarClientId);
 
   return defineManifest({
     manifest_version: 3,
@@ -10,15 +10,19 @@ export default function createManifest(calendarClientId) {
     description: "A little paper-cut landscape for your new tab.",
     permissions: [
       "storage",
-      ...(calendarConfigured ? ["identity"] : []),
+      ...(googleConfigured ? ["identity"] : []),
     ],
-    ...(calendarConfigured && {
-      host_permissions: ["https://www.googleapis.com/*"],
+    ...(googleConfigured && {
+      host_permissions: [
+        "https://www.googleapis.com/*",
+        "https://tasks.googleapis.com/*",
+      ],
       oauth2: {
         client_id: calendarClientId,
         scopes: [
           "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
           "https://www.googleapis.com/auth/calendar.events.readonly",
+          "https://www.googleapis.com/auth/tasks.readonly",
         ],
       },
     }),
