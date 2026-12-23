@@ -3,6 +3,7 @@ import CalendarEventList from "./CalendarEventList";
 export default function CalendarContent({
   status,
   errorMessage,
+  hasAgenda,
   settingsReady,
   calendars,
   selectedCalendarCount,
@@ -12,6 +13,9 @@ export default function CalendarContent({
   onRetry,
   onDisconnect,
 }) {
+  const showAgenda =
+    hasAgenda && ["loading", "ready", "error"].includes(status);
+
   return (
     <div
       className="calendar-content"
@@ -38,7 +42,7 @@ export default function CalendarContent({
         <div className="calendar-connect-row">
           <p className="calendar-message">
             {errorMessage ||
-              "Read-only access to your selected calendars. Event details aren't saved by Elsewhere."}
+              "Read-only access to your selected calendars. Event details are cached briefly in memory, not saved to storage."}
           </p>
           <button
             className="calendar-connect"
@@ -56,12 +60,29 @@ export default function CalendarContent({
             : "Loading saved calendar preferences..."}
         </p>
       )}
-      {status === "loading" && (
-        <p className="calendar-message" role="status">
-          Loading events...
-        </p>
+      {status === "loading" && !hasAgenda && (
+        <div
+          className="calendar-skeleton"
+          role="status"
+          aria-label="Loading upcoming events"
+        >
+          <span className="sr-only">Loading upcoming events</span>
+          {Array.from({ length: 3 }, (_, index) => (
+            <div
+              className="calendar-skeleton-row"
+              key={index}
+              aria-hidden="true"
+            >
+              <span className="calendar-skeleton-line calendar-skeleton-time" />
+              <span className="calendar-skeleton-details">
+                <span className="calendar-skeleton-line calendar-skeleton-title" />
+                <span className="calendar-skeleton-line calendar-skeleton-calendar" />
+              </span>
+            </div>
+          ))}
+        </div>
       )}
-      {status === "ready" &&
+      {showAgenda &&
         (calendars.length === 0 ? (
           <p className="calendar-message">
             No calendars are available for this account.
@@ -81,7 +102,7 @@ export default function CalendarContent({
             Nothing coming up. Your day is clear.
           </p>
         ))}
-      {status === "ready" && unavailableCalendars.length > 0 && (
+      {showAgenda && unavailableCalendars.length > 0 && (
         <p className="calendar-warning" role="alert">
           Couldn't read events from {unavailableCalendars.join(", ")}. You can
           hide those calendars from the Calendars menu.

@@ -3,6 +3,7 @@ import {
   CalendarApiError,
   CalendarAuthError,
   disconnectCalendar,
+  getCachedCalendarAgenda,
   getCalendarSetupIssue,
   loadCalendarAgenda,
 } from "../calendar";
@@ -48,6 +49,7 @@ export default function CalendarWidget({
   const [events, setEvents] = useState([]);
   const [unavailableCalendars, setUnavailableCalendars] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const [hasAgenda, setHasAgenda] = useState(false);
 
   useEffect(() => {
     if (setupIssue) return undefined;
@@ -60,9 +62,22 @@ export default function CalendarWidget({
     }
     if (!settingsReady) return undefined;
 
+    const cached = getCachedCalendarAgenda(calendarIds);
+    if (cached) {
+      setCalendars(cached.agenda.calendars);
+      setEvents(cached.agenda.events);
+      setUnavailableCalendars(cached.agenda.unavailableCalendars);
+      setHasAgenda(true);
+    } else {
+      setCalendars([]);
+      setEvents([]);
+      setUnavailableCalendars([]);
+      setHasAgenda(false);
+    }
+    setErrorMessage("");
+    setStatus(cached && !cached.isStale ? "ready" : "loading");
+
     const controller = new AbortController();
-    setStatus("loading");
-    setUnavailableCalendars([]);
     loadCalendarAgenda({
       selectedCalendarIds: calendarIds,
       signal: controller.signal,
@@ -72,13 +87,24 @@ export default function CalendarWidget({
         setCalendars(agenda.calendars);
         setEvents(agenda.events);
         setUnavailableCalendars(agenda.unavailableCalendars);
+        setHasAgenda(true);
         setStatus("ready");
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
         if (error instanceof CalendarAuthError) {
+          setCalendars([]);
+          setEvents([]);
+          setUnavailableCalendars([]);
+          setHasAgenda(false);
           setStatus("disconnected");
           return;
+        }
+        if (error instanceof CalendarApiError && error.status === 401) {
+          setCalendars([]);
+          setEvents([]);
+          setUnavailableCalendars([]);
+          setHasAgenda(false);
         }
         setErrorMessage(getErrorMessage(error));
         setStatus(getFailureStatus(error));
@@ -90,17 +116,24 @@ export default function CalendarWidget({
     if (!settingsReady || settingsLoadFailed) return;
     setStatus("loading");
     setErrorMessage("");
-    setUnavailableCalendars([]);
     try {
       const agenda = await loadCalendarAgenda({
         selectedCalendarIds: calendarIds,
         interactive,
+        forceRefresh: true,
       });
       setCalendars(agenda.calendars);
       setEvents(agenda.events);
       setUnavailableCalendars(agenda.unavailableCalendars);
+      setHasAgenda(true);
       setStatus("ready");
     } catch (error) {
+      if (getFailureStatus(error) === "disconnected") {
+        setCalendars([]);
+        setEvents([]);
+        setUnavailableCalendars([]);
+        setHasAgenda(false);
+      }
       setErrorMessage(getErrorMessage(error));
       setStatus(getFailureStatus(error));
     }
@@ -114,6 +147,7 @@ export default function CalendarWidget({
       setEvents([]);
       setCalendars([]);
       setUnavailableCalendars([]);
+      setHasAgenda(false);
       setStatus("disconnected");
     } catch {
       setErrorMessage("Couldn't disconnect Google Calendar. Try again.");
@@ -176,6 +210,7 @@ export default function CalendarWidget({
       <CalendarContent
         status={status}
         errorMessage={errorMessage}
+        hasAgenda={hasAgenda}
         settingsReady={settingsReady}
         calendars={calendars}
         selectedCalendarCount={selectedCalendarCount}

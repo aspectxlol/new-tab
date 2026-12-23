@@ -211,7 +211,7 @@ test("loads and merges upcoming events from every available calendar", async (t)
   assert.equal(agenda.events[0].calendarName, "Personal");
 });
 
-test("caches agendas for five minutes, refreshes stale entries, and clears on disconnect", async (t) => {
+test("caches agendas for five minutes, supports refresh, and clears on disconnect", async (t) => {
   let requestCount = 0;
   const originalNow = Date.now;
   let now = originalNow();
@@ -257,10 +257,13 @@ test("caches agendas for five minutes, refreshes stale entries, and clears on di
     false,
   );
 
+  await loadCalendarAgenda({ selectedCalendarIds, forceRefresh: true });
+  assert.equal(requestCount, 4);
+
   now += 5 * 60 * 1000;
   assert.equal(getCachedCalendarAgenda(selectedCalendarIds).isStale, true);
   await loadCalendarAgenda({ selectedCalendarIds });
-  assert.equal(requestCount, 4);
+  assert.equal(requestCount, 6);
   assert.equal(
     getCachedCalendarAgenda(selectedCalendarIds).isStale,
     false,

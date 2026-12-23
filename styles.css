@@ -1013,6 +1013,63 @@ kbd {
   transform: translateY(-1px);
 }
 
+.calendar-skeleton {
+  display: grid;
+  gap: 7px;
+}
+
+.calendar-skeleton-row {
+  display: grid;
+  min-height: 46px;
+  align-items: center;
+  padding: 6px 0 6px 11px;
+  border-left: 2px solid rgb(38 61 61 / 14%);
+  grid-template-columns: minmax(102px, auto) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.calendar-skeleton-details {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.calendar-skeleton-line {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    rgb(38 61 61 / 8%) 25%,
+    rgb(38 61 61 / 16%) 50%,
+    rgb(38 61 61 / 8%) 75%
+  );
+  background-size: 200% 100%;
+  animation: calendar-shimmer 1.4s ease-in-out infinite;
+}
+
+.calendar-skeleton-time {
+  width: 72px;
+}
+
+.calendar-skeleton-title {
+  width: 72%;
+}
+
+.calendar-skeleton-calendar {
+  width: 40%;
+  height: 6px;
+}
+
+@keyframes calendar-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
 .calendar-events {
   display: grid;
   margin: 0;
