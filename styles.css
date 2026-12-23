@@ -352,20 +352,15 @@ textarea:focus-visible {
 }
 
 .dashboard {
-  display: grid;
-  width: min(100%, 760px);
-  grid-template-columns: minmax(0, 1.08fr) minmax(260px, .92fr);
-  column-gap: clamp(28px, 5vw, 64px);
-  row-gap: 34px;
-  align-content: start;
+  display: flex;
+  width: min(100%, 560px);
+  flex-direction: column;
   margin: clamp(42px, 8vh, 86px) 0 28px;
   animation: arrive 650ms cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .welcome {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: end;
+  width: 100%;
 }
 
 .date-line,
@@ -398,25 +393,18 @@ textarea:focus-visible {
 }
 
 .search-section {
-  grid-column: 1;
-  grid-row: 2;
+  width: 100%;
+  margin-top: clamp(32px, 5vh, 58px);
 }
 
 .links-section {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: stretch;
-  padding: 18px 20px 16px;
-  border: 1px solid rgb(38 61 61 / 13%);
-  border-radius: 18px;
-  background: rgb(255 251 241 / 34%);
-  backdrop-filter: blur(8px);
+  width: 100%;
+  margin-top: clamp(28px, 4.3vh, 48px);
 }
 
 .note-section {
-  grid-column: 1 / span 2;
-  grid-row: 3;
   width: 100%;
+  margin-top: clamp(22px, 4vh, 42px);
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
@@ -444,8 +432,9 @@ textarea:focus-visible {
 
 .search-mark {
   position: relative;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
   margin-right: 13px;
   border: 1.7px solid var(--muted-ink);
   border-radius: 50%;
@@ -454,9 +443,9 @@ textarea:focus-visible {
 
 .search-mark::after {
   position: absolute;
-  right: -5px;
-  bottom: -3px;
-  width: 6px;
+  right: -6px;
+  bottom: -4px;
+  width: 8px;
   height: 1.7px;
   border-radius: 2px;
   background: var(--muted-ink);
@@ -681,10 +670,10 @@ kbd {
 }
 
 .shortcut-list {
-  display: grid;
+  display: flex;
   margin: 0;
   padding: 14px 0 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-wrap: wrap;
   gap: 8px;
   list-style: none;
 }
@@ -701,14 +690,13 @@ kbd {
 }
 
 .shortcut-link {
-  display: flex;
-  min-width: 0;
-  min-height: 42px;
+  display: inline-flex;
+  min-height: 38px;
   align-items: center;
   gap: 9px;
-  padding: 5px 9px 5px 7px;
+  padding: 5px 13px 5px 7px;
   border: 1px solid rgb(38 61 61 / 14%);
-  border-radius: 10px;
+  border-radius: 999px;
   color: var(--ink);
   background: rgb(255 251 241 / 44%);
   font-size: 11px;
@@ -809,7 +797,7 @@ kbd {
 
 .footer {
   display: flex;
-  width: min(100%, 760px);
+  width: min(100%, 560px);
   margin-top: auto;
   padding: 14px 0 22px;
   justify-content: space-between;
@@ -975,8 +963,7 @@ kbd {
 }
 
 .app-shell[data-sky="night"] .search-form,
-.app-shell[data-sky="night"] .shortcut-link,
-.app-shell[data-sky="night"] .links-section {
+.app-shell[data-sky="night"] .shortcut-link {
   border-color: rgb(233 227 206 / 24%);
   background: rgb(36 57 67 / 76%);
 }
