@@ -24,7 +24,8 @@ body,
 
 html,
 body {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
@@ -59,7 +60,7 @@ textarea:focus-visible {
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
-  overflow: hidden;
+  overflow-x: clip;
   color: var(--ink);
   background: var(--page);
   transition: background-color 800ms ease, color 500ms ease;
@@ -757,6 +758,178 @@ kbd {
   border-style: dashed;
 }
 
+.calendar-section {
+  width: 100%;
+  margin-top: clamp(24px, 3.5vh, 36px);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.calendar-heading {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+}
+
+.calendar-heading h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.calendar-heading p {
+  margin: 3px 0 0;
+  color: var(--muted-ink);
+  font-size: 10px;
+}
+
+.calendar-mark {
+  position: relative;
+  display: block;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border: 1px solid rgb(38 61 61 / 30%);
+  border-radius: 7px;
+  background:
+    linear-gradient(var(--highlight), var(--highlight)) 0 0 / 100% 7px no-repeat,
+    rgb(255 251 241 / 65%);
+}
+
+.calendar-mark::before,
+.calendar-mark::after {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--ink);
+  content: "";
+}
+
+.calendar-mark::before {
+  left: 6px;
+}
+
+.calendar-mark::after {
+  right: 6px;
+}
+
+.calendar-mark span {
+  position: absolute;
+  top: 12px;
+  left: 6px;
+  width: 11px;
+  height: 1px;
+  background: var(--muted-ink);
+  box-shadow: 0 4px 0 var(--muted-ink);
+}
+
+.calendar-actions {
+  display: flex;
+  margin-left: auto;
+  gap: 10px;
+}
+
+.calendar-action {
+  padding: 5px 2px;
+  border: 0;
+  color: var(--muted-ink);
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.calendar-action:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.calendar-action:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.calendar-content {
+  margin-top: 12px;
+}
+
+.calendar-message,
+.calendar-error p {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.calendar-connect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.calendar-connect {
+  min-height: 34px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgb(255 251 241 / 60%);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.calendar-connect:hover {
+  background: rgb(255 251 241 / 92%);
+  transform: translateY(-1px);
+}
+
+.calendar-events {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 7px;
+  list-style: none;
+}
+
+.calendar-event {
+  display: grid;
+  min-height: 34px;
+  align-items: center;
+  padding: 6px 0 6px 11px;
+  border-left: 2px solid var(--highlight);
+  grid-template-columns: minmax(102px, auto) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.calendar-event time {
+  color: var(--muted-ink);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-event > span {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .note-title {
   display: flex;
   min-height: 25px;
@@ -968,6 +1141,16 @@ kbd {
   background: rgb(36 57 67 / 76%);
 }
 
+.app-shell[data-sky="night"] .calendar-mark,
+.app-shell[data-sky="night"] .calendar-connect {
+  border-color: rgb(233 227 206 / 24%);
+  background-color: rgb(36 57 67 / 76%);
+}
+
+.app-shell[data-sky="night"] .calendar-connect:hover {
+  background-color: rgb(50 75 84 / 94%);
+}
+
 .app-shell[data-sky="night"] .search-submit {
   color: #fff7e7;
   background: #456b5c;
@@ -1035,7 +1218,8 @@ kbd {
 @media (max-width: 760px) {
   html,
   body {
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .app-shell {
@@ -1085,8 +1269,12 @@ kbd {
     grid-row: 3;
   }
 
-  .note-section {
+  .calendar-section {
     grid-row: 4;
+  }
+
+  .note-section {
+    grid-row: 5;
   }
 
   .greenhouse {

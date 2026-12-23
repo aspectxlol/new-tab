@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CalendarWidget from "./components/CalendarWidget";
 import Landscape from "./components/Landscape";
 import SearchForm from "./components/SearchForm";
 import Shortcut from "./components/Shortcut";
@@ -253,6 +254,8 @@ export default function App() {
               </p>
             )}
           </section>
+
+          <CalendarWidget />
 
           <section className="note-section" aria-labelledby="note-heading">
             <div className="note-title">

@@ -3,3 +3,6 @@ dist/
 .vite/
 coverage/
 *.crx
+.env*
+!.env.example
+client_secret_*.apps.googleusercontent.com.json
