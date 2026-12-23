@@ -1,10 +1,10 @@
 export const MONOGRAM_COLORS = [
-  "#57786b",
-  "#bb7557",
-  "#687c9a",
-  "#9b8052",
-  "#657b75",
-  "#8a6c85",
+  "#4c6d60",
+  "#965239",
+  "#4f6585",
+  "#7a6035",
+  "#4f6660",
+  "#72536d",
 ];
 
 export default function Shortcut({ shortcut, index, editing, onRemove }) {

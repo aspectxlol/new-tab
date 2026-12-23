@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 function isSelected(calendar, calendarIds) {
   return calendarIds === null
     ? calendar.selected
@@ -9,9 +11,35 @@ export default function CalendarPicker({
   calendarIds = null,
   onChange,
 }) {
+  const detailsRef = useRef(null);
+  const summaryRef = useRef(null);
   const selectedCount = calendars.filter((calendar) =>
     isSelected(calendar, calendarIds),
   ).length;
+
+  useEffect(() => {
+    function handlePointerDown(event) {
+      if (
+        detailsRef.current?.open &&
+        !detailsRef.current.contains(event.target)
+      ) {
+        detailsRef.current.open = false;
+      }
+    }
+    function handleKeyDown(event) {
+      if (event.key === "Escape" && detailsRef.current?.open) {
+        event.preventDefault();
+        detailsRef.current.open = false;
+        summaryRef.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   function toggleCalendar(calendarId) {
     const selected = new Set(
@@ -25,10 +53,11 @@ export default function CalendarPicker({
   }
 
   return (
-    <details className="calendar-picker">
+    <details className="calendar-picker" ref={detailsRef}>
       <summary
+        ref={summaryRef}
         className="calendar-picker-trigger"
-        aria-label={`Choose calendars, ${selectedCount} of ${calendars.length} selected`}
+        aria-label={`Calendars, ${selectedCount} of ${calendars.length} selected`}
       >
         <span>Calendars</span>
         <span className="calendar-picker-count">
@@ -50,20 +79,18 @@ export default function CalendarPicker({
             None
           </button>
         </div>
-        <ul className="calendar-picker-list">
+        <div className="calendar-picker-list" role="group" aria-label="Available calendars">
           {calendars.map((calendar) => (
-            <li key={calendar.id}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={isSelected(calendar, calendarIds)}
-                  onChange={() => toggleCalendar(calendar.id)}
-                />
-                <span>{calendar.summary}</span>
-              </label>
-            </li>
+            <label key={calendar.id}>
+              <input
+                type="checkbox"
+                checked={isSelected(calendar, calendarIds)}
+                onChange={() => toggleCalendar(calendar.id)}
+              />
+              <span>{calendar.summary}</span>
+            </label>
           ))}
-        </ul>
+        </div>
       </div>
     </details>
   );

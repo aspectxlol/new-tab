@@ -6,11 +6,15 @@ export default function ShortcutDialog({ dialogRef, onAdd }) {
   const [address, setAddress] = useState("");
   const [error, setError] = useState("");
 
-  function close() {
-    dialogRef.current?.close();
+  function resetForm() {
     setName("");
     setAddress("");
     setError("");
+  }
+
+  function close() {
+    dialogRef.current?.close();
+    resetForm();
   }
 
   function submit(event) {
@@ -40,6 +44,7 @@ export default function ShortcutDialog({ dialogRef, onAdd }) {
       className="link-dialog"
       ref={dialogRef}
       aria-labelledby="dialog-title"
+      onClose={resetForm}
       onClick={(event) => event.target === dialogRef.current && close()}
     >
       <form onSubmit={submit}>
@@ -67,6 +72,7 @@ export default function ShortcutDialog({ dialogRef, onAdd }) {
           inputMode="url"
           placeholder="example.com"
           autoComplete="url"
+          spellCheck="false"
           required
           onChange={(event) => setAddress(event.target.value)}
         />

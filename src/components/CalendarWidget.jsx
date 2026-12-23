@@ -38,6 +38,8 @@ export default function CalendarWidget({
   onCalendarIdsChange,
   settingsReady,
   settingsLoadFailed,
+  authRevision,
+  onAuthChange,
 }) {
   const setupIssue = getCalendarSetupIssue();
   const [status, setStatus] = useState(() => {
@@ -110,7 +112,13 @@ export default function CalendarWidget({
         setStatus(getFailureStatus(error));
       });
     return () => controller.abort();
-  }, [calendarIds, settingsLoadFailed, settingsReady, setupIssue]);
+  }, [
+    authRevision,
+    calendarIds,
+    settingsLoadFailed,
+    settingsReady,
+    setupIssue,
+  ]);
 
   async function refresh(interactive = false) {
     if (!settingsReady || settingsLoadFailed) return;
@@ -127,6 +135,7 @@ export default function CalendarWidget({
       setUnavailableCalendars(agenda.unavailableCalendars);
       setHasAgenda(true);
       setStatus("ready");
+      if (interactive) onAuthChange();
     } catch (error) {
       if (getFailureStatus(error) === "disconnected") {
         setCalendars([]);
@@ -149,6 +158,7 @@ export default function CalendarWidget({
       setUnavailableCalendars([]);
       setHasAgenda(false);
       setStatus("disconnected");
+      onAuthChange();
     } catch {
       setErrorMessage("Couldn't disconnect Google Calendar. Try again.");
       setStatus("error");
@@ -170,13 +180,7 @@ export default function CalendarWidget({
         </span>
         <div>
           <h2 id="calendar-heading">Your day</h2>
-          <p>
-            {new Intl.DateTimeFormat(undefined, {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            }).format(new Date())}
-          </p>
+          <p>Google Calendar</p>
         </div>
         {calendars.length > 0 &&
           status !== "disconnected" &&

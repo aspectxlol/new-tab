@@ -56,8 +56,8 @@ export default function CalendarContent({
       {status === "checking" && (
         <p className="calendar-message" role="status">
           {settingsReady
-            ? "Checking calendar connection..."
-            : "Loading saved calendar preferences..."}
+            ? "Checking calendar connection…"
+            : "Loading saved calendar preferences…"}
         </p>
       )}
       {status === "loading" && !hasAgenda && (
@@ -93,7 +93,7 @@ export default function CalendarContent({
           </p>
         ) : unavailableCalendars.length > 0 && events.length === 0 ? (
           <p className="calendar-message">
-            Events couldn't be loaded from your selected calendars.
+            Events couldn’t be loaded from your selected calendars.
           </p>
         ) : events.length ? (
           <CalendarEventList events={events} />
@@ -104,7 +104,7 @@ export default function CalendarContent({
         ))}
       {showAgenda && unavailableCalendars.length > 0 && (
         <p className="calendar-warning" role="alert">
-          Couldn't read events from {unavailableCalendars.join(", ")}. You can
+          Couldn’t read events from {unavailableCalendars.join(", ")}. You can
           hide those calendars from the Calendars menu.
         </p>
       )}

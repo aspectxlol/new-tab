@@ -4,6 +4,7 @@ import Landscape from "./components/Landscape";
 import SearchForm from "./components/SearchForm";
 import Shortcut from "./components/Shortcut";
 import ShortcutDialog from "./components/ShortcutDialog";
+import TasksWidget from "./components/TasksWidget";
 import {
   getDefaultSky,
   INITIAL_SETTINGS,
@@ -38,6 +39,7 @@ function getDateTime() {
 
 export default function App() {
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
+  const [googleAuthRevision, setGoogleAuthRevision] = useState(0);
   const [storageReady, setStorageReady] = useState(false);
   const [settingsLoadFailed, setSettingsLoadFailed] = useState(false);
   const [clock, setClock] = useState(getDateTime);
@@ -79,7 +81,7 @@ export default function App() {
   useEffect(() => {
     if (!storageReady) return undefined;
     const noteChanged = settings.note !== lastSavedNote.current;
-    if (noteChanged) setSaveState("Saving...");
+    if (noteChanged) setSaveState("Saving…");
 
     const timer = window.setTimeout(async () => {
       try {
@@ -120,8 +122,24 @@ export default function App() {
   const effectiveSky =
     settings.sky === "auto" ? getDefaultSky(clock.hour) : settings.sky;
 
+  useEffect(() => {
+    const themeColor = getComputedStyle(document.documentElement)
+      .getPropertyValue(effectiveSky === "night" ? "--sky-top" : "--page")
+      .trim();
+    const appShell = document.querySelector(".app-shell");
+    const resolvedPage = appShell
+      ? getComputedStyle(appShell).getPropertyValue("--page").trim()
+      : themeColor;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && resolvedPage) meta.setAttribute("content", resolvedPage);
+  }, [effectiveSky]);
+
   function updateSettings(update) {
     setSettings((current) => ({ ...current, ...update }));
+  }
+
+  function notifyGoogleAuthChange() {
+    setGoogleAuthRevision((revision) => revision + 1);
   }
 
   function submitSearch(event) {
@@ -171,10 +189,10 @@ export default function App() {
       <Landscape />
       <main className="page">
         <header className="topbar">
-          <a className="wordmark" href="#" aria-label="Elsewhere home">
+          <div className="wordmark" translate="no">
             <span className="wordmark-sun" aria-hidden="true" />
             <span>elsewhere</span>
-          </a>
+          </div>
           <button
             className="sky-button"
             type="button"
@@ -257,14 +275,22 @@ export default function App() {
             )}
           </section>
 
-          <CalendarWidget
-            calendarIds={settings.calendarIds}
-            onCalendarIdsChange={(calendarIds) =>
-              updateSettings({ calendarIds })
-            }
-            settingsReady={storageReady}
-            settingsLoadFailed={settingsLoadFailed}
-          />
+          <div className="planning-row">
+            <CalendarWidget
+              calendarIds={settings.calendarIds}
+              onCalendarIdsChange={(calendarIds) =>
+                updateSettings({ calendarIds })
+              }
+              settingsReady={storageReady}
+              settingsLoadFailed={settingsLoadFailed}
+              authRevision={googleAuthRevision}
+              onAuthChange={notifyGoogleAuthChange}
+            />
+            <TasksWidget
+              authRevision={googleAuthRevision}
+              onAuthChange={notifyGoogleAuthChange}
+            />
+          </div>
 
           <section className="note-section" aria-labelledby="note-heading">
             <div className="note-title">
@@ -279,7 +305,7 @@ export default function App() {
               id="note-input"
               rows="3"
               maxLength="500"
-              placeholder="The thing you don't want to forget..."
+              placeholder="The thing you don’t want to forget…"
               value={settings.note}
               onChange={(event) => updateSettings({ note: event.target.value })}
             />
