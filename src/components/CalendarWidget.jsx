@@ -183,6 +183,7 @@ export default function CalendarWidget({
         unavailableCalendars={unavailableCalendars}
         onConnect={() => refresh(true)}
         onRetry={() => refresh()}
+        onDisconnect={disconnect}
       />
     </section>
   );

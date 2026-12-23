@@ -10,6 +10,7 @@ export default function CalendarContent({
   unavailableCalendars,
   onConnect,
   onRetry,
+  onDisconnect,
 }) {
   return (
     <div
@@ -89,13 +90,22 @@ export default function CalendarContent({
       {status === "error" && (
         <div className="calendar-error" role="alert">
           <p>{errorMessage}</p>
-          <button
-            className="calendar-action"
-            type="button"
-            onClick={onRetry}
-          >
-            Try again
-          </button>
+          <div className="calendar-error-actions">
+            <button
+              className="calendar-action"
+              type="button"
+              onClick={onRetry}
+            >
+              Try again
+            </button>
+            <button
+              className="calendar-action"
+              type="button"
+              onClick={onDisconnect}
+            >
+              Disconnect
+            </button>
+          </div>
         </div>
       )}
     </div>
