@@ -1,6 +1,9 @@
 const CALENDAR_API_URL = "https://www.googleapis.com/calendar/v3";
 const MAX_AGENDA_EVENTS = 5;
 const MAX_CONCURRENT_CALENDARS = 5;
+const CALENDAR_CACHE_STALE_TIME_MS = 5 * 60 * 1000;
+const MAX_CACHED_AGENDAS = 8;
+const agendaCache = new Map();
 
 export class CalendarAuthError extends Error {
   constructor(message) {
@@ -15,6 +18,36 @@ export class CalendarApiError extends Error {
     this.name = "CalendarApiError";
     this.status = status;
   }
+}
+
+function getCalendarCacheKey(selectedCalendarIds) {
+  if (selectedCalendarIds == null) return "default";
+  return JSON.stringify([...new Set(selectedCalendarIds)].sort());
+}
+
+export function getCachedCalendarAgenda(selectedCalendarIds) {
+  const key = getCalendarCacheKey(selectedCalendarIds);
+  const cached = agendaCache.get(key);
+  if (!cached) return null;
+
+  agendaCache.delete(key);
+  agendaCache.set(key, cached);
+  return {
+    agenda: cached.agenda,
+    isStale: Date.now() - cached.cachedAt >= CALENDAR_CACHE_STALE_TIME_MS,
+  };
+}
+
+function cacheCalendarAgenda(key, agenda) {
+  agendaCache.delete(key);
+  agendaCache.set(key, { agenda, cachedAt: Date.now() });
+  if (agendaCache.size > MAX_CACHED_AGENDAS) {
+    agendaCache.delete(agendaCache.keys().next().value);
+  }
+}
+
+export function clearCalendarAgendaCache() {
+  agendaCache.clear();
 }
 
 export function getCalendarSetupIssue() {
@@ -239,9 +272,21 @@ async function requestEvents(token, calendar, signal) {
 export async function loadCalendarAgenda({
   selectedCalendarIds,
   interactive = false,
+  forceRefresh = false,
   signal,
 } = {}) {
-  const token = await getAuthToken(interactive);
+  let token;
+  try {
+    token = await getAuthToken(interactive);
+  } catch (error) {
+    if (error instanceof CalendarAuthError) clearCalendarAgendaCache();
+    throw error;
+  }
+
+  const cacheKey = getCalendarCacheKey(selectedCalendarIds);
+  const cached = getCachedCalendarAgenda(selectedCalendarIds);
+  if (!forceRefresh && cached && !cached.isStale) return cached.agenda;
+
   try {
     const calendars = await requestCalendars(token, signal);
     const selectedIds =
@@ -284,14 +329,17 @@ export async function loadCalendarAgenda({
     events.sort(
       (left, right) => Date.parse(left.start) - Date.parse(right.start),
     );
-    return {
+    const agenda = {
       calendars,
       events: events.slice(0, MAX_AGENDA_EVENTS),
       unavailableCalendars,
     };
+    cacheCalendarAgenda(cacheKey, agenda);
+    return agenda;
   } catch (error) {
     if (error instanceof CalendarApiError && error.status === 401) {
       await removeCachedToken(token);
+      clearCalendarAgendaCache();
     }
     throw error;
   }
@@ -309,7 +357,10 @@ export function disconnectCalendar() {
     chromeApi.identity.clearAllCachedAuthTokens(() => {
       const error = chromeApi.runtime.lastError;
       if (error) reject(new CalendarAuthError(error.message));
-      else resolve();
+      else {
+        clearCalendarAgendaCache();
+        resolve();
+      }
     });
   });
 }
