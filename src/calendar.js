@@ -1,5 +1,6 @@
-const CALENDAR_API_URL =
-  "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+const CALENDAR_API_URL = "https://www.googleapis.com/calendar/v3";
+const MAX_AGENDA_EVENTS = 5;
+const MAX_CONCURRENT_CALENDARS = 5;
 
 export class CalendarAuthError extends Error {
   constructor(message) {
@@ -37,7 +38,40 @@ function isValidAllDayDate(value) {
   );
 }
 
-export function normalizeCalendarEvents(items) {
+export function normalizeCalendarList(items) {
+  if (!Array.isArray(items)) {
+    throw new CalendarApiError("Google Calendar returned an invalid response.");
+  }
+
+  const seenIds = new Set();
+  const calendars = [];
+  for (const calendar of items) {
+    const calendarId =
+      calendar && typeof calendar.id === "string" ? calendar.id.trim() : "";
+    if (
+      !calendar ||
+      typeof calendar !== "object" ||
+      Array.isArray(calendar) ||
+      !calendarId ||
+      seenIds.has(calendarId)
+    ) {
+      continue;
+    }
+
+    seenIds.add(calendarId);
+    calendars.push({
+      id: calendarId,
+      summary:
+        typeof calendar.summary === "string" && calendar.summary.trim()
+          ? calendar.summary.trim().slice(0, 160)
+          : calendarId,
+      selected: calendar.selected === true,
+    });
+  }
+  return calendars;
+}
+
+export function normalizeCalendarEvents(items, calendar) {
   if (!Array.isArray(items)) {
     throw new CalendarApiError("Google Calendar returned an invalid response.");
   }
@@ -60,6 +94,8 @@ export function normalizeCalendarEvents(items) {
       ) {
         return {
           id: event.id,
+          calendarId: calendar.id,
+          calendarName: calendar.summary,
           summary:
             typeof event.summary === "string" && event.summary.trim()
               ? event.summary.trim().slice(0, 160)
@@ -75,6 +111,8 @@ export function normalizeCalendarEvents(items) {
       ) {
         return {
           id: event.id,
+          calendarId: calendar.id,
+          calendarName: calendar.summary,
           summary:
             typeof event.summary === "string" && event.summary.trim()
               ? event.summary.trim().slice(0, 160)
@@ -87,7 +125,7 @@ export function normalizeCalendarEvents(items) {
       return null;
     })
     .filter(Boolean)
-    .slice(0, 5);
+    .slice(0, MAX_AGENDA_EVENTS);
 }
 
 function getAuthToken(interactive) {
@@ -122,38 +160,135 @@ function removeCachedToken(token) {
   });
 }
 
-async function requestEvents(token, signal) {
-  const params = new URLSearchParams({
-    maxResults: "5",
-    orderBy: "startTime",
-    singleEvents: "true",
-    timeMin: new Date().toISOString(),
-  });
-  const response = await fetch(`${CALENDAR_API_URL}?${params}`, {
+async function requestJson(url, token, signal, errorMessage) {
+  const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
     signal,
   });
 
   if (!response.ok) {
-    throw new CalendarApiError(
-      "Could not load Google Calendar events.",
-      response.status,
-    );
+    throw new CalendarApiError(errorMessage, response.status);
   }
 
   const data = await response.json();
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new CalendarApiError("Google Calendar returned an invalid response.");
   }
+  return data;
+}
+
+async function requestCalendars(token, signal) {
+  const calendars = [];
+  const seenPageTokens = new Set();
+  let pageToken;
+
+  do {
+    const params = new URLSearchParams({
+      maxResults: "250",
+      showHidden: "true",
+    });
+    if (pageToken) params.set("pageToken", pageToken);
+
+    const data = await requestJson(
+      `${CALENDAR_API_URL}/users/me/calendarList?${params}`,
+      token,
+      signal,
+      "Could not load your Google calendars.",
+    );
+    calendars.push(
+      ...normalizeCalendarList(data.items === undefined ? [] : data.items),
+    );
+
+    pageToken = data.nextPageToken;
+    if (pageToken !== undefined) {
+      if (
+        typeof pageToken !== "string" ||
+        !pageToken ||
+        seenPageTokens.has(pageToken)
+      ) {
+        throw new CalendarApiError(
+          "Google Calendar returned an invalid response.",
+        );
+      }
+      seenPageTokens.add(pageToken);
+    }
+  } while (pageToken);
+
+  return normalizeCalendarList(calendars);
+}
+
+async function requestEvents(token, calendar, signal) {
+  const params = new URLSearchParams({
+    maxResults: String(MAX_AGENDA_EVENTS),
+    orderBy: "startTime",
+    singleEvents: "true",
+    timeMin: new Date().toISOString(),
+  });
+  const data = await requestJson(
+    `${CALENDAR_API_URL}/calendars/${encodeURIComponent(calendar.id)}/events?${params}`,
+    token,
+    signal,
+    "Could not load Google Calendar events.",
+  );
   return normalizeCalendarEvents(
     data.items === undefined ? [] : data.items,
+    calendar,
   );
 }
 
-export async function loadCalendarEvents({ interactive = false, signal } = {}) {
+export async function loadCalendarAgenda({
+  selectedCalendarIds,
+  interactive = false,
+  signal,
+} = {}) {
   const token = await getAuthToken(interactive);
   try {
-    return await requestEvents(token, signal);
+    const calendars = await requestCalendars(token, signal);
+    const selectedIds =
+      selectedCalendarIds == null ? null : new Set(selectedCalendarIds);
+    const selectedCalendars = selectedIds
+      ? calendars.filter((calendar) => selectedIds.has(calendar.id))
+      : calendars.filter((calendar) => calendar.selected);
+    const events = [];
+    const unavailableCalendars = [];
+
+    for (
+      let index = 0;
+      index < selectedCalendars.length;
+      index += MAX_CONCURRENT_CALENDARS
+    ) {
+      const batchCalendars = selectedCalendars.slice(
+        index,
+        index + MAX_CONCURRENT_CALENDARS,
+      );
+      const results = await Promise.allSettled(
+        batchCalendars.map((calendar) =>
+          requestEvents(token, calendar, signal),
+        ),
+      );
+
+      results.forEach((result, resultIndex) => {
+        if (result.status === "fulfilled") {
+          events.push(...result.value);
+        } else if (
+          result.reason instanceof CalendarApiError &&
+          [403, 404].includes(result.reason.status)
+        ) {
+          unavailableCalendars.push(batchCalendars[resultIndex].summary);
+        } else {
+          throw result.reason;
+        }
+      });
+    }
+
+    events.sort(
+      (left, right) => Date.parse(left.start) - Date.parse(right.start),
+    );
+    return {
+      calendars,
+      events: events.slice(0, MAX_AGENDA_EVENTS),
+      unavailableCalendars,
+    };
   } catch (error) {
     if (error instanceof CalendarApiError && error.status === 401) {
       await removeCachedToken(token);

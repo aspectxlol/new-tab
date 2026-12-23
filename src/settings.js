@@ -26,6 +26,7 @@ export const INITIAL_SETTINGS = {
   sky: "auto",
   searchEngine: "google",
   shortcuts: DEFAULT_SHORTCUTS,
+  calendarIds: null,
   note: "",
 };
 
@@ -48,6 +49,20 @@ export function isAllowedUrl(value) {
   } catch {
     return false;
   }
+}
+
+function normalizeCalendarIds(value) {
+  if (value == null || !Array.isArray(value)) return null;
+  return [
+    ...new Set(
+      value
+        .filter(
+          (calendarId) =>
+            typeof calendarId === "string" && calendarId.trim(),
+        )
+        .map((calendarId) => calendarId.trim()),
+    ),
+  ];
 }
 
 export function normalizeSettings(saved) {
@@ -74,6 +89,7 @@ export function normalizeSettings(saved) {
       ? saved.searchEngine
       : "google",
     shortcuts,
+    calendarIds: normalizeCalendarIds(saved.calendarIds),
     note: typeof saved.note === "string" ? saved.note.slice(0, 500) : "",
   };
 }

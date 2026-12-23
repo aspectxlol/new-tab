@@ -10,7 +10,7 @@ test("keeps Calendar permissions out until an OAuth client ID is configured", ()
   assert.equal(manifest.host_permissions, undefined);
 });
 
-test("requests only owned-calendar read access when configured", () => {
+test("requests read-only access to calendars and their events when configured", () => {
   const manifest = createManifest("test-client.apps.googleusercontent.com");
 
   assert.ok(manifest.permissions.includes("identity"));
@@ -18,7 +18,8 @@ test("requests only owned-calendar read access when configured", () => {
   assert.deepEqual(manifest.oauth2, {
     client_id: "test-client.apps.googleusercontent.com",
     scopes: [
-      "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+      "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+      "https://www.googleapis.com/auth/calendar.events.readonly",
     ],
   });
 });

@@ -17,14 +17,14 @@ For development, run `npm run dev`, then choose **Load unpacked** on the generat
 
 Calendar is opt-in and read-only. To enable it:
 
-1. In Google Cloud Console, create/select a project, enable the **Google Calendar API**, and configure the OAuth consent screen.
+1. In Google Cloud Console, create/select a project, enable the **Google Calendar API**, and configure the OAuth consent screen with Calendar List read-only and Events read-only scopes.
 2. Load the built `dist` folder once through `chrome://extensions` and copy its extension ID.
 3. Create an OAuth client ID with application type **Chrome Extension**, using that extension ID.
 4. Copy `.env.example` to `.env.local` and set `GOOGLE_OAUTH_CLIENT_ID` to the client ID.
-5. Run `npm run build` again and reload the unpacked extension.
+5. Run `npm run build` again and reload the unpacked extension; approve the updated read-only scopes when prompted.
 6. Open a new tab and choose **Connect Google Calendar**.
 
-The agenda requests only the primary calendar's upcoming event details, up to five at a time, using Google's owned-calendar read-only scope. Access tokens are managed by Chrome; Elsewhere does not save the token or event data. Choosing **Disconnect** clears the extension's cached Google auth tokens. Without an OAuth client ID, the rest of Elsewhere remains usable and the calendar widget shows setup instructions.
+The agenda lists calendars available to your Google account. Initially it follows which calendars are selected in Google Calendar; use the **Calendars** menu to choose what appears in the agenda. Your selection is saved with your local preferences and does not change Google Calendar's settings. The agenda requests up to five upcoming events across selected calendars. Google access is read-only; access tokens are managed by Chrome, and Elsewhere does not save tokens or event data. Choosing **Disconnect** clears the extension's cached Google auth tokens. Without an OAuth client ID, the rest of Elsewhere remains usable and the calendar widget shows setup instructions.
 
 The extension uses Chrome's local storage for preferences, shortcuts, and your note. It does not send those settings anywhere. Search queries go to the search engine selected beside the search field.
 
@@ -32,6 +32,7 @@ The extension uses Chrome's local storage for preferences, shortcuts, and your n
 
 - Choose **Change the sky** to cycle through four color scenes and return to **Local time** mode.
 - Select **Arrange** to remove shortcuts, or use **+** to add one. Shortcuts support up to eight HTTP or HTTPS addresses.
+- Use **Calendars** in the agenda to choose which available calendars appear in your events.
 - Write in **A note for later** to save a short note automatically.
 - Choose Google, DuckDuckGo, or Bing from the search field.
 - Press `/` to focus the search field.

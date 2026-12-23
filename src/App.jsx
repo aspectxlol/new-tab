@@ -39,6 +39,7 @@ function getDateTime() {
 export default function App() {
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
   const [storageReady, setStorageReady] = useState(false);
+  const [settingsLoadFailed, setSettingsLoadFailed] = useState(false);
   const [clock, setClock] = useState(getDateTime);
   const [editingShortcuts, setEditingShortcuts] = useState(false);
   const [saveState, setSaveState] = useState("");
@@ -60,6 +61,7 @@ export default function App() {
       .catch((error) => {
         console.error("Could not load Elsewhere settings.", error);
         if (!active) return;
+        setSettingsLoadFailed(true);
         setStatusMessage(
           "Settings could not be loaded. Reload the tab to try again.",
         );
@@ -255,7 +257,14 @@ export default function App() {
             )}
           </section>
 
-          <CalendarWidget />
+          <CalendarWidget
+            calendarIds={settings.calendarIds}
+            onCalendarIdsChange={(calendarIds) =>
+              updateSettings({ calendarIds })
+            }
+            settingsReady={storageReady}
+            settingsLoadFailed={settingsLoadFailed}
+          />
 
           <section className="note-section" aria-labelledby="note-heading">
             <div className="note-title">

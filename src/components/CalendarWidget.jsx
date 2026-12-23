@@ -4,41 +4,17 @@ import {
   CalendarAuthError,
   disconnectCalendar,
   getCalendarSetupIssue,
-  loadCalendarEvents,
+  loadCalendarAgenda,
 } from "../calendar";
-
-function formatEventStart(event) {
-  const date = event.allDay
-    ? new Date(`${event.start}T12:00:00`)
-    : new Date(event.start);
-  const today = new Date();
-  const isToday =
-    date.getFullYear() === today.getFullYear() &&
-    date.getMonth() === today.getMonth() &&
-    date.getDate() === today.getDate();
-  const day = isToday
-    ? "Today"
-    : new Intl.DateTimeFormat(undefined, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      }).format(date);
-  const time = event.allDay
-    ? "All day"
-    : new Intl.DateTimeFormat(undefined, {
-        hour: "numeric",
-        minute: "2-digit",
-      }).format(date);
-
-  return `${day} · ${time}`;
-}
+import CalendarContent from "./CalendarContent";
+import CalendarPicker from "./CalendarPicker";
 
 function getErrorMessage(error) {
   if (error instanceof CalendarAuthError) {
     return "Google sign-in was cancelled or unavailable. Try connecting again.";
   }
   if (error instanceof CalendarApiError && error.status === 403) {
-    return "Google Calendar access was denied. Check that the Calendar API is enabled.";
+    return "Google Calendar access was denied. Check that the API is enabled and approve the requested read-only access.";
   }
   if (error instanceof CalendarApiError && error.status === 401) {
     return "Google sign-in expired. Connect again to continue.";
@@ -49,23 +25,53 @@ function getErrorMessage(error) {
   return "Couldn't reach Google Calendar. Check your connection and try again.";
 }
 
-export default function CalendarWidget() {
+function getFailureStatus(error) {
+  return error instanceof CalendarAuthError ||
+    (error instanceof CalendarApiError && error.status === 401)
+    ? "disconnected"
+    : "error";
+}
+
+export default function CalendarWidget({
+  calendarIds,
+  onCalendarIdsChange,
+  settingsReady,
+  settingsLoadFailed,
+}) {
   const setupIssue = getCalendarSetupIssue();
   const [status, setStatus] = useState(() => {
     if (setupIssue === "configuration") return "setup";
     if (setupIssue === "extension") return "unavailable";
     return "checking";
   });
+  const [calendars, setCalendars] = useState([]);
   const [events, setEvents] = useState([]);
+  const [unavailableCalendars, setUnavailableCalendars] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     if (setupIssue) return undefined;
+    if (settingsLoadFailed) {
+      setErrorMessage(
+        "Saved settings couldn't be loaded. Reload this tab before changing calendars.",
+      );
+      setStatus("settings-error");
+      return undefined;
+    }
+    if (!settingsReady) return undefined;
+
     const controller = new AbortController();
-    loadCalendarEvents({ signal: controller.signal })
-      .then((upcomingEvents) => {
+    setStatus("loading");
+    setUnavailableCalendars([]);
+    loadCalendarAgenda({
+      selectedCalendarIds: calendarIds,
+      signal: controller.signal,
+    })
+      .then((agenda) => {
         if (controller.signal.aborted) return;
-        setEvents(upcomingEvents);
+        setCalendars(agenda.calendars);
+        setEvents(agenda.events);
+        setUnavailableCalendars(agenda.unavailableCalendars);
         setStatus("ready");
       })
       .catch((error) => {
@@ -75,30 +81,28 @@ export default function CalendarWidget() {
           return;
         }
         setErrorMessage(getErrorMessage(error));
-        setStatus(
-          error instanceof CalendarApiError && error.status === 401
-            ? "disconnected"
-            : "error",
-        );
+        setStatus(getFailureStatus(error));
       });
     return () => controller.abort();
-  }, [setupIssue]);
+  }, [calendarIds, settingsLoadFailed, settingsReady, setupIssue]);
 
   async function refresh(interactive = false) {
+    if (!settingsReady || settingsLoadFailed) return;
     setStatus("loading");
     setErrorMessage("");
+    setUnavailableCalendars([]);
     try {
-      const upcomingEvents = await loadCalendarEvents({ interactive });
-      setEvents(upcomingEvents);
+      const agenda = await loadCalendarAgenda({
+        selectedCalendarIds: calendarIds,
+        interactive,
+      });
+      setCalendars(agenda.calendars);
+      setEvents(agenda.events);
+      setUnavailableCalendars(agenda.unavailableCalendars);
       setStatus("ready");
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
-      setStatus(
-        error instanceof CalendarAuthError ||
-          (error instanceof CalendarApiError && error.status === 401)
-          ? "disconnected"
-          : "error",
-      );
+      setStatus(getFailureStatus(error));
     }
   }
 
@@ -108,12 +112,21 @@ export default function CalendarWidget() {
     try {
       await disconnectCalendar();
       setEvents([]);
+      setCalendars([]);
+      setUnavailableCalendars([]);
       setStatus("disconnected");
-    } catch (error) {
+    } catch {
       setErrorMessage("Couldn't disconnect Google Calendar. Try again.");
       setStatus("error");
     }
   }
+
+  const selectedCalendarCount = calendars.filter(
+    (calendar) =>
+      calendarIds === null
+        ? calendar.selected
+        : calendarIds.includes(calendar.id),
+  ).length;
 
   return (
     <section className="calendar-section" aria-labelledby="calendar-heading">
@@ -131,94 +144,46 @@ export default function CalendarWidget() {
             }).format(new Date())}
           </p>
         </div>
-        {status === "ready" && (
-          <div className="calendar-actions">
-            <button
-              className="calendar-action"
-              type="button"
-              onClick={() => refresh()}
-              disabled={status === "loading"}
-            >
-              Refresh
-            </button>
-            <button
-              className="calendar-action"
-              type="button"
-              onClick={disconnect}
-              disabled={status === "loading"}
-            >
-              Disconnect
-            </button>
-          </div>
-        )}
+        {calendars.length > 0 &&
+          status !== "disconnected" &&
+          status !== "settings-error" && (
+            <div className="calendar-actions">
+              <CalendarPicker
+                calendars={calendars}
+                calendarIds={calendarIds}
+                onChange={onCalendarIdsChange}
+              />
+              <button
+                className="calendar-action"
+                type="button"
+                onClick={() => refresh()}
+                disabled={status === "loading"}
+              >
+                Refresh
+              </button>
+              <button
+                className="calendar-action"
+                type="button"
+                onClick={disconnect}
+                disabled={status === "loading"}
+              >
+                Disconnect
+              </button>
+            </div>
+          )}
       </div>
 
-      <div
-        className="calendar-content"
-        aria-live="polite"
-        aria-busy={status === "loading" || status === "checking"}
-      >
-        {status === "setup" && (
-          <p className="calendar-message">
-            Add a Google OAuth client ID to enable calendar access. See
-            “Enable Google Calendar” in the README.
-          </p>
-        )}
-        {status === "unavailable" && (
-          <p className="calendar-message">
-            Load Elsewhere as a Chrome extension to connect Google Calendar.
-          </p>
-        )}
-        {(status === "disconnected" || status === "checking") && (
-          <div className="calendar-connect-row">
-            <p className="calendar-message">
-              {errorMessage ||
-                "Read-only access to your upcoming events. Calendar details stay on this device."}
-            </p>
-            {status === "disconnected" && (
-              <button
-                className="calendar-connect"
-                type="button"
-                onClick={() => refresh(true)}
-              >
-                Connect Google Calendar
-              </button>
-            )}
-          </div>
-        )}
-        {(status === "loading" || status === "checking") && (
-          <p className="calendar-message" role="status">
-            {status === "checking"
-              ? "Checking calendar connection..."
-              : "Loading events..."}
-          </p>
-        )}
-        {status === "ready" &&
-          (events.length ? (
-            <ul className="calendar-events">
-              {events.map((event) => (
-                <li className="calendar-event" key={event.id}>
-                  <time>{formatEventStart(event)}</time>
-                  <span>{event.summary}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="calendar-message">Nothing coming up. Your day is clear.</p>
-          ))}
-        {status === "error" && (
-          <div className="calendar-error" role="alert">
-            <p>{errorMessage}</p>
-            <button
-              className="calendar-action"
-              type="button"
-              onClick={() => refresh()}
-            >
-              Try again
-            </button>
-          </div>
-        )}
-      </div>
+      <CalendarContent
+        status={status}
+        errorMessage={errorMessage}
+        settingsReady={settingsReady}
+        calendars={calendars}
+        selectedCalendarCount={selectedCalendarCount}
+        events={events}
+        unavailableCalendars={unavailableCalendars}
+        onConnect={() => refresh(true)}
+        onRetry={() => refresh()}
+      />
     </section>
   );
 }

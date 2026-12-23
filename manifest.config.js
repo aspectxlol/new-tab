@@ -17,7 +17,8 @@ export default function createManifest(calendarClientId) {
       oauth2: {
         client_id: calendarClientId,
         scopes: [
-          "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+          "https://www.googleapis.com/auth/calendar.events.readonly",
         ],
       },
     }),
