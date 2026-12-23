@@ -30,7 +30,7 @@ function getDateTime() {
     greeting:
       now.getHours() < 12
         ? "Good morning."
-        : now.getHours() < 18
+        : now.getHours() < 16
           ? "Good afternoon."
           : "Good evening.",
     hour: now.getHours(),
@@ -46,6 +46,7 @@ export default function App() {
   const [editingShortcuts, setEditingShortcuts] = useState(false);
   const [saveState, setSaveState] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
+  const [isScrolled, setIsScrolled] = useState(false);
   const dialogRef = useRef(null);
   const searchInputRef = useRef(null);
   const lastSavedNote = useRef("");
@@ -76,6 +77,27 @@ export default function App() {
   useEffect(() => {
     const interval = window.setInterval(() => setClock(getDateTime()), 30_000);
     return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    function handleScroll() {
+      const scrollTop = Math.max(
+        window.scrollY,
+        document.documentElement.scrollTop,
+        document.body.scrollTop,
+      );
+      setIsScrolled(scrollTop > 24);
+    }
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("scroll", handleScroll, {
+      passive: true,
+      capture: true,
+    });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("scroll", handleScroll, { capture: true });
+    };
   }, []);
 
   useEffect(() => {
@@ -187,23 +209,30 @@ export default function App() {
     <div className="app-shell" data-sky={effectiveSky}>
       <div className="paper-grain" aria-hidden="true" />
       <Landscape />
+      <div className={`topbar-shell${isScrolled ? " is-stuck" : ""}`}>
+        <div className="topbar-bar">
+          <header className="topbar">
+            <div className="wordmark" translate="no">
+              <span className="wordmark-sun" aria-hidden="true" />
+              <span>elsewhere</span>
+            </div>
+            <div className="topbar-center" aria-hidden="true">
+              <span className="topbar-greeting">{clock.greeting}</span>
+              <span className="topbar-time">{clock.time}</span>
+            </div>
+            <button
+              className="sky-button"
+              type="button"
+              aria-label={skyButtonLabel}
+              onClick={changeSky}
+            >
+              <span className="sky-button-icon" aria-hidden="true">✳</span>
+              <span>{displayedSky}</span>
+            </button>
+          </header>
+        </div>
+      </div>
       <main className="page">
-        <header className="topbar">
-          <div className="wordmark" translate="no">
-            <span className="wordmark-sun" aria-hidden="true" />
-            <span>elsewhere</span>
-          </div>
-          <button
-            className="sky-button"
-            type="button"
-            aria-label={skyButtonLabel}
-            onClick={changeSky}
-          >
-            <span className="sky-button-icon" aria-hidden="true">✳</span>
-            <span>{displayedSky}</span>
-          </button>
-        </header>
-
         <div className="dashboard">
           <section className="welcome" aria-labelledby="greeting">
             <p className="date-line">{clock.date}</p>
