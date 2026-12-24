@@ -69,9 +69,21 @@ test("loads open tasks across lists, excludes completed tasks, and reuses fresh 
             title: "Later",
             status: "needsAction",
             due: "2026-12-26T00:00:00.000Z",
+            deadline: { date: { year: 2027, month: 1, day: 7 } },
           },
           { id: "done", title: "Done", status: "completed" },
-          { id: "undated", title: "Undated", status: "needsAction" },
+          {
+            id: "deadline-only",
+            title: "Deadline only",
+            status: "needsAction",
+            deadline: { date: { year: 2027, month: 1, day: 5 } },
+          },
+          {
+            id: "undated",
+            title: "Undated",
+            status: "needsAction",
+            deadline: { date: { year: 2027, month: 13, day: 1 } },
+          },
         ],
         nextPageToken: "more",
       });
@@ -94,9 +106,17 @@ test("loads open tasks across lists, excludes completed tasks, and reuses fresh 
     [
       ["sooner", "Work"],
       ["later", "Personal"],
+      ["deadline-only", "Personal"],
       ["undated", "Personal"],
     ],
   );
+  const tasksById = Object.fromEntries(data.tasks.map((task) => [task.id, task]));
+  assert.equal(tasksById.later.due, "2026-12-26");
+  assert.equal(tasksById.later.deadline, "2027-01-07");
+  assert.equal(tasksById["deadline-only"].due, null);
+  assert.equal(tasksById["deadline-only"].deadline, "2027-01-05");
+  assert.equal(tasksById.undated.due, null);
+  assert.equal(tasksById.undated.deadline, null);
   assert.equal(data.hasMoreTasks, true);
   assert.equal(requestCount, 3);
   assert.equal(getCachedGoogleTasks().isStale, false);

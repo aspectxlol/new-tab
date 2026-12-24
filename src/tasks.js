@@ -78,6 +78,35 @@ function normalizeTasks(items, taskList) {
         typeof item.due === "string" && Number.isFinite(Date.parse(item.due))
           ? item.due.slice(0, 10)
           : null;
+      const deadlineDate = item.deadline?.date;
+      let deadline = null;
+      if (
+        deadlineDate &&
+        Number.isInteger(deadlineDate.year) &&
+        deadlineDate.year >= 1 &&
+        Number.isInteger(deadlineDate.month) &&
+        Number.isInteger(deadlineDate.day)
+      ) {
+        const date = new Date(0);
+        date.setUTCHours(0, 0, 0, 0);
+        date.setUTCFullYear(
+          deadlineDate.year,
+          deadlineDate.month - 1,
+          deadlineDate.day,
+        );
+        if (
+          date.getUTCFullYear() === deadlineDate.year &&
+          date.getUTCMonth() === deadlineDate.month - 1 &&
+          date.getUTCDate() === deadlineDate.day
+        ) {
+          deadline = [
+            String(deadlineDate.year).padStart(4, "0"),
+            String(deadlineDate.month).padStart(2, "0"),
+            String(deadlineDate.day).padStart(2, "0"),
+          ].join("-");
+        }
+      }
+
       return {
         id: item.id.trim(),
         taskListId: taskList.id,
@@ -87,6 +116,7 @@ function normalizeTasks(items, taskList) {
             ? item.title.trim().slice(0, 160)
             : "Untitled task",
         due,
+        deadline,
       };
     });
 }
@@ -166,11 +196,13 @@ async function requestTasks(token, taskList, signal) {
 }
 
 function compareTasks(left, right) {
-  if (left.due && right.due) {
-    return left.due.localeCompare(right.due) || left.title.localeCompare(right.title);
+  const leftDate = left.due ?? left.deadline;
+  const rightDate = right.due ?? right.deadline;
+  if (leftDate && rightDate) {
+    return leftDate.localeCompare(rightDate) || left.title.localeCompare(right.title);
   }
-  if (left.due) return -1;
-  if (right.due) return 1;
+  if (leftDate) return -1;
+  if (rightDate) return 1;
   return left.title.localeCompare(right.title);
 }
 

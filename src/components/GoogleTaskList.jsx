@@ -1,6 +1,4 @@
-function formatDueDate(value) {
-  if (!value) return "No due date";
-
+function formatTaskDate(value) {
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(year, month - 1, day);
   const today = new Date();
@@ -32,12 +30,23 @@ export default function GoogleTaskList({ tasks }) {
             <span>{task.title}</span>
             <small>{task.taskListTitle}</small>
           </span>
-          <time
-            className="google-task-due"
-            dateTime={task.due || undefined}
-          >
-            {formatDueDate(task.due)}
-          </time>
+          {(task.due || task.deadline) && (
+            <span className="google-task-dates">
+              {task.due && (
+                <time className="google-task-due" dateTime={task.due}>
+                  Due {formatTaskDate(task.due)}
+                </time>
+              )}
+              {task.deadline && (
+                <time
+                  className="google-task-deadline"
+                  dateTime={task.deadline}
+                >
+                  Deadline {formatTaskDate(task.deadline)}
+                </time>
+              )}
+            </span>
+          )}
         </li>
       ))}
     </ul>

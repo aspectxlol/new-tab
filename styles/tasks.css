@@ -154,12 +154,24 @@
 }
 
 .google-task-details > small,
-.google-task-due {
+.google-task-due,
+.google-task-deadline {
   color: var(--muted-ink);
   font-size: 11px;
 }
 
+.google-task-dates {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+}
+
 .google-task-due {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.google-task-deadline {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
