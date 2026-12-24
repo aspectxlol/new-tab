@@ -12,11 +12,13 @@ export default function createManifest(calendarClientId) {
       "storage",
       ...(googleConfigured ? ["identity"] : []),
     ],
+    host_permissions: [
+      ...(googleConfigured
+        ? ["https://www.googleapis.com/*", "https://tasks.googleapis.com/*"]
+        : []),
+      "https://api.open-meteo.com/*",
+    ],
     ...(googleConfigured && {
-      host_permissions: [
-        "https://www.googleapis.com/*",
-        "https://tasks.googleapis.com/*",
-      ],
       oauth2: {
         client_id: calendarClientId,
         scopes: [

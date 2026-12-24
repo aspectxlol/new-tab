@@ -7,7 +7,7 @@ test("keeps Calendar permissions out until an OAuth client ID is configured", ()
 
   assert.deepEqual(manifest.permissions, ["storage"]);
   assert.equal(manifest.oauth2, undefined);
-  assert.equal(manifest.host_permissions, undefined);
+  assert.deepEqual(manifest.host_permissions, ["https://api.open-meteo.com/*"]);
 });
 
 test("requests read-only access to calendars and their events when configured", () => {
@@ -17,6 +17,7 @@ test("requests read-only access to calendars and their events when configured", 
   assert.deepEqual(manifest.host_permissions, [
     "https://www.googleapis.com/*",
     "https://tasks.googleapis.com/*",
+    "https://api.open-meteo.com/*",
   ]);
   assert.deepEqual(manifest.oauth2, {
     client_id: "test-client.apps.googleusercontent.com",

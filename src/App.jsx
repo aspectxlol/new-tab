@@ -5,6 +5,7 @@ import SearchForm from "./components/SearchForm";
 import Shortcut from "./components/Shortcut";
 import ShortcutDialog from "./components/ShortcutDialog";
 import TasksWidget from "./components/TasksWidget";
+import WeatherControl from "./components/WeatherControl";
 import {
   getDefaultSky,
   INITIAL_SETTINGS,
@@ -51,6 +52,7 @@ export default function App() {
   const [storageReady, setStorageReady] = useState(false);
   const [settingsLoadFailed, setSettingsLoadFailed] = useState(false);
   const [clock, setClock] = useState(getDateTime);
+  const [weather, setWeather] = useState(null);
   const [editingShortcuts, setEditingShortcuts] = useState(false);
   const [saveState, setSaveState] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
@@ -213,9 +215,16 @@ export default function App() {
       : `Change the sky. Current sky: ${effectiveSky}`;
 
   return (
-    <div className="app-shell" data-sky={effectiveSky}>
+    <div
+      className="app-shell"
+      data-sky={effectiveSky}
+      data-weather={weather?.condition ?? "unknown"}
+    >
       <div className="paper-grain" aria-hidden="true" />
-      <Landscape />
+      <Landscape
+        condition={weather?.condition ?? "unknown"}
+        animationEnabled={settings.weatherAnimationEnabled && Boolean(weather)}
+      />
       <div className={`topbar-shell${isScrolled ? " is-stuck" : ""}`}>
         <div className="topbar-bar">
           <header className="topbar">
@@ -227,17 +236,30 @@ export default function App() {
               <span className="topbar-greeting">{clock.greeting}</span>
               <span className="topbar-time">{clock.time}</span>
             </div>
-            <button
-              className="sky-button"
-              type="button"
-              aria-label={skyButtonLabel}
-              onClick={changeSky}
-            >
-              <span className="sky-button-icon" aria-hidden="true">
-                ✳
-              </span>
-              <span>{displayedSky}</span>
-            </button>
+            <div className="topbar-actions">
+              <WeatherControl
+                animationEnabled={settings.weatherAnimationEnabled}
+                weatherEnabled={settings.weatherEnabled}
+                onAnimationChange={(weatherAnimationEnabled) =>
+                  updateSettings({ weatherAnimationEnabled })
+                }
+                onWeatherEnabledChange={(weatherEnabled) =>
+                  updateSettings({ weatherEnabled })
+                }
+                onWeatherChange={setWeather}
+              />
+              <button
+                className="sky-button"
+                type="button"
+                aria-label={skyButtonLabel}
+                onClick={changeSky}
+              >
+                <span className="sky-button-icon" aria-hidden="true">
+                  ✳
+                </span>
+                <span className="sky-button-label">{displayedSky}</span>
+              </button>
+            </div>
           </header>
         </div>
       </div>

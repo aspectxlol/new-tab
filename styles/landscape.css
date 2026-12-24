@@ -21,12 +21,10 @@
   z-index: 3;
   inset: 0;
   content: "";
-  background: linear-gradient(
-    90deg,
-    var(--page) 0%,
-    var(--page) max(54%, calc(50% + 240px)),
-    transparent max(72%, calc(50% + 440px))
-  );
+  background: linear-gradient(90deg,
+      var(--page) 0%,
+      var(--page) max(54%, calc(50% + 240px)),
+      transparent max(72%, calc(50% + 440px)));
   pointer-events: none;
 }
 
@@ -221,3 +219,128 @@
   transform: rotate(20deg) scaleX(-1);
 }
 
+.landscape[data-weather="partly-cloudy"][data-animation="on"] .cloud,
+.landscape[data-weather="cloudy"][data-animation="on"] .cloud,
+.landscape[data-weather="fog"][data-animation="on"] .cloud {
+  animation: cloud-drift 28s ease-in-out infinite alternate;
+}
+
+.landscape[data-weather="cloudy"] .cloud,
+.landscape[data-weather="drizzle"] .cloud,
+.landscape[data-weather="rain"] .cloud,
+.landscape[data-weather="storm"] .cloud {
+  background: rgb(232 232 218 / 72%);
+}
+
+.landscape[data-weather="fog"] .cloud {
+  opacity: .8;
+}
+
+.weather-effects {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.weather-effects--drizzle,
+.weather-effects--rain,
+.weather-effects--storm {
+  --rain-angle: 9deg;
+}
+
+.weather-effects--drizzle {
+  --rain-angle: 4deg;
+}
+
+.weather-effects--storm {
+  --rain-angle: 16deg;
+}
+
+.rain-drop {
+  position: absolute;
+  top: -6vh;
+  width: 1px;
+  border-radius: var(--radius-pill);
+  background: rgb(196 220 246 / 78%);
+  transform: rotate(var(--rain-angle));
+  animation: rain-fall linear infinite;
+}
+
+.weather-effects--drizzle {
+  opacity: .45;
+}
+
+.weather-effects--snow {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 90%) 0 1.5px, transparent 2px),
+    radial-gradient(circle, rgb(255 255 255 / 75%) 0 1px, transparent 2px);
+  background-position: 0 0, 24px 35px;
+  background-size: 48px 80px, 72px 110px;
+  animation: snow-fall 6s linear infinite;
+}
+
+.weather-effects--fog {
+  inset: 32% -12% 12% 34%;
+  background: linear-gradient(100deg,
+      transparent 5%,
+      rgb(247 244 229 / 62%) 48%,
+      transparent 95%);
+  filter: blur(16px);
+  animation: fog-drift 14s ease-in-out infinite alternate;
+}
+
+.weather-effects--storm::before {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 82%);
+  content: "";
+  opacity: 0;
+  animation: lightning-flash 8s linear infinite;
+}
+
+@keyframes cloud-drift {
+  to {
+    translate: 20px 0;
+  }
+}
+
+@keyframes rain-fall {
+  from {
+    transform: translate3d(0, -6vh, 0) rotate(var(--rain-angle));
+  }
+
+  to {
+    transform: translate3d(8vw, 110vh, 0) rotate(var(--rain-angle));
+  }
+}
+
+@keyframes snow-fall {
+  to {
+    background-position: 20px 80px, 44px 145px;
+  }
+}
+
+@keyframes fog-drift {
+  to {
+    translate: -28px 0;
+    opacity: .35;
+  }
+}
+
+@keyframes lightning-flash {
+
+  0%,
+  91%,
+  93%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+
+  92%,
+  94% {
+    opacity: .45;
+  }
+}

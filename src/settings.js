@@ -24,6 +24,8 @@ export const SEARCH_ENGINES = [
 
 export const INITIAL_SETTINGS = {
   sky: "auto",
+  weatherEnabled: false,
+  weatherAnimationEnabled: false,
   searchEngine: "google",
   shortcuts: DEFAULT_SHORTCUTS,
   calendarIds: null,
@@ -81,6 +83,8 @@ export function normalizeSettings(saved) {
 
   return {
     sky: saved.sky === "auto" || SKIES.includes(saved.sky) ? saved.sky : "auto",
+    weatherEnabled: saved.weatherEnabled === true,
+    weatherAnimationEnabled: saved.weatherAnimationEnabled === true,
     searchEngine: Object.hasOwn(SEARCH_URLS, saved.searchEngine)
       ? saved.searchEngine
       : "google",

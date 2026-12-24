@@ -39,6 +39,13 @@
   gap: 12px;
 }
 
+.topbar-actions {
+  display: inline-flex;
+  justify-self: end;
+  align-items: center;
+  gap: 8px;
+}
+
 .wordmark {
   display: inline-flex;
   justify-self: start;
@@ -106,7 +113,6 @@
 
 .sky-button {
   display: inline-flex;
-  justify-self: end;
   min-height: 40px;
   align-items: center;
   gap: 8px;
@@ -131,6 +137,60 @@
 }
 
 .sky-button-icon {
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.weather-control {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--surface-control);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.weather-control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.weather-attribution {
+  color: var(--muted-ink);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.weather-attribution:hover {
+  color: var(--ink);
+}
+
+.weather-control:hover {
+  border-color: rgb(38 61 61 / 34%);
+  background: var(--surface-control-hover);
+  transform: translateY(-1px);
+}
+
+.weather-control[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.weather-control[data-error="true"] {
+  border-color: var(--accent);
+}
+
+.weather-control-icon {
   color: var(--accent);
   font-size: 16px;
   line-height: 1;
