@@ -1,4 +1,5 @@
 # Elsewhere
+<img width="2487" height="1361" alt="image" src="https://github.com/user-attachments/assets/c1bb6d04-be24-40cd-b680-2e7b114987aa" />
 
 A calm, time-aware Chrome new-tab page that replaces the default tab with a quiet paper-cut landscape, quick search, shortcuts, your upcoming schedule, open tasks, and a scratchpad note.
 
