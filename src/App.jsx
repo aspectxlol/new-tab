@@ -17,6 +17,19 @@ import {
 
 function getDateTime() {
   const now = new Date();
+  const hour = now.getHours();
+
+  let greeting = "Good night.";
+  if (hour < 5) {
+    greeting = "Good early morning.";
+  } else if (hour < 10) {
+    greeting = "Good morning.";
+  } else if (hour < 15) {
+    greeting = "Good day.";
+  } else if (hour < 19) {
+    greeting = "Good afternoon.";
+  }
+
   return {
     date: new Intl.DateTimeFormat(undefined, {
       weekday: "long",
@@ -27,13 +40,8 @@ function getDateTime() {
       hour: "numeric",
       minute: "2-digit",
     }).format(now),
-    greeting:
-      now.getHours() < 12
-        ? "Good morning."
-        : now.getHours() < 16
-          ? "Good afternoon."
-          : "Good evening.",
-    hour: now.getHours(),
+    greeting,
+    hour,
   };
 }
 
@@ -169,8 +177,7 @@ export default function App() {
     const formData = new FormData(event.currentTarget);
     const query = String(formData.get("q") || "").trim();
     if (!query) return;
-    const searchBase =
-      SEARCH_URLS[settings.searchEngine] || SEARCH_URLS.google;
+    const searchBase = SEARCH_URLS[settings.searchEngine] || SEARCH_URLS.google;
     window.location.assign(`${searchBase}${encodeURIComponent(query)}`);
   }
 
@@ -226,7 +233,9 @@ export default function App() {
               aria-label={skyButtonLabel}
               onClick={changeSky}
             >
-              <span className="sky-button-icon" aria-hidden="true">✳</span>
+              <span className="sky-button-icon" aria-hidden="true">
+                ✳
+              </span>
               <span>{displayedSky}</span>
             </button>
           </header>
@@ -237,7 +246,9 @@ export default function App() {
           <section className="welcome" aria-labelledby="greeting">
             <p className="date-line">{clock.date}</p>
             <h1 id="greeting">{clock.greeting}</h1>
-            <p className="clock" aria-label="Current time">{clock.time}</p>
+            <p className="clock" aria-label="Current time">
+              {clock.time}
+            </p>
           </section>
 
           <section className="search-section" aria-label="Web search">
@@ -249,7 +260,9 @@ export default function App() {
               onSubmit={submitSearch}
               searchInputRef={searchInputRef}
             />
-            <p className="search-hint"><kbd>/</kbd> to search</p>
+            <p className="search-hint">
+              <kbd>/</kbd> to search
+            </p>
           </section>
 
           <section className="links-section" aria-labelledby="links-heading">
@@ -323,9 +336,13 @@ export default function App() {
 
           <section className="note-section" aria-labelledby="note-heading">
             <div className="note-title">
-              <span className="note-spark" aria-hidden="true">✳</span>
+              <span className="note-spark" aria-hidden="true">
+                ✳
+              </span>
               <h2 id="note-heading">A note for later</h2>
-              <span className="save-state" aria-live="polite">{saveState}</span>
+              <span className="save-state" aria-live="polite">
+                {saveState}
+              </span>
             </div>
             <label className="sr-only" htmlFor="note-input">
               Write a note to yourself

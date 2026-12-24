@@ -1,0 +1,152 @@
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-heading h2,
+.note-title h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.link-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.text-button {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--muted-ink);
+  font-size: 11px;
+  font-weight: 600;
+  transition: color 160ms ease, background-color 160ms ease, transform 140ms ease;
+}
+
+.text-button:hover,
+.text-button[aria-pressed="true"] {
+  color: var(--ink);
+  background: rgb(38 61 61 / 8%);
+}
+
+.add-link {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px dashed rgb(38 61 61 / 44%);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.add-link:hover:not(:disabled) {
+  border-color: rgb(38 61 61 / 70%);
+  background: var(--surface-control-hover);
+  transform: rotate(90deg);
+}
+
+.add-link:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.shortcut-list {
+  display: flex;
+  margin: 0;
+  padding: 14px 0 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.empty-shortcuts {
+  margin: 12px 0 0;
+  color: var(--muted-ink);
+  font-size: 12px;
+}
+
+.shortcut {
+  position: relative;
+  min-width: 0;
+}
+
+.shortcut-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 14px 5px 6px;
+  border: 1px solid rgb(38 61 61 / 16%);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--surface-control);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.shortcut-link > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortcut-link:hover {
+  border-color: rgb(38 61 61 / 34%);
+  background: var(--surface-control-hover);
+  transform: translateY(-1px);
+}
+
+.shortcut-monogram {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--on-ink);
+  background: var(--monogram);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.remove-shortcut {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  display: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--page);
+  border-radius: 50%;
+  color: var(--on-ink);
+  background: var(--accent);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.is-editing .remove-shortcut {
+  display: block;
+}
+
+.is-editing .shortcut-link {
+  border-style: dashed;
+}
+

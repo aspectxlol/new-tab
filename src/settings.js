@@ -7,7 +7,7 @@ export const DEFAULT_SHORTCUTS = [
   { name: "Reddit", url: "https://www.reddit.com" },
 ];
 
-export const SKIES = ["morning", "day", "evening", "night"];
+export const SKIES = ["dawn", "morning", "day", "evening", "night"];
 export const SKY_MODES = ["auto", ...SKIES];
 
 export const SEARCH_URLS = {
@@ -31,10 +31,10 @@ export const INITIAL_SETTINGS = {
 };
 
 export function getDefaultSky(hour = new Date().getHours()) {
-  if (hour >= 5 && hour < 6) return "night";
-  if (hour >= 6 && hour < 11) return "morning";
-  if (hour >= 11 && hour < 17) return "day";
-  if (hour >= 17 && hour < 20) return "evening";
+  if (hour >= 0 && hour < 5) return "dawn";
+  if (hour >= 5 && hour < 10) return "morning";
+  if (hour >= 10 && hour < 15) return "day";
+  if (hour >= 15 && hour < 19) return "evening";
   return "night";
 }
 
@@ -57,8 +57,7 @@ function normalizeCalendarIds(value) {
     ...new Set(
       value
         .filter(
-          (calendarId) =>
-            typeof calendarId === "string" && calendarId.trim(),
+          (calendarId) => typeof calendarId === "string" && calendarId.trim(),
         )
         .map((calendarId) => calendarId.trim()),
     ),
@@ -81,10 +80,7 @@ export function normalizeSettings(saved) {
     : DEFAULT_SHORTCUTS;
 
   return {
-    sky:
-      saved.sky === "auto" || SKIES.includes(saved.sky)
-        ? saved.sky
-        : "auto",
+    sky: saved.sky === "auto" || SKIES.includes(saved.sky) ? saved.sky : "auto",
     searchEngine: Object.hasOwn(SEARCH_URLS, saved.searchEngine)
       ? saved.searchEngine
       : "google",

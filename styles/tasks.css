@@ -1,0 +1,166 @@
+.planning-row {
+  display: grid;
+  width: 100%;
+  margin-top: clamp(24px, 3.5vh, 36px);
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 32px);
+}
+
+.calendar-section,
+.tasks-section {
+  min-width: 0;
+  width: 100%;
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.tasks-heading {
+  display: flex;
+  min-height: 36px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tasks-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.tasks-heading p {
+  margin: 2px 0 0;
+  color: var(--muted-ink);
+  font-size: 11px;
+}
+
+.tasks-mark {
+  position: relative;
+  display: block;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border: 1px solid rgb(38 61 61 / 30%);
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--highlight), var(--highlight)) 0 0 / 100% 7px no-repeat,
+    var(--surface-control);
+}
+
+.tasks-mark span {
+  position: absolute;
+  top: 12px;
+  left: 6px;
+  width: 11px;
+  height: 5px;
+  border-bottom: 1.8px solid var(--ink);
+  border-left: 1.8px solid var(--ink);
+  transform: rotate(-45deg);
+}
+
+.tasks-content {
+  margin-top: 12px;
+}
+
+.tasks-skeleton {
+  display: grid;
+  gap: 6px;
+}
+
+.tasks-skeleton-row {
+  display: grid;
+  min-height: 46px;
+  align-items: center;
+  padding: 6px 0 6px 2px;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.tasks-skeleton-checkbox,
+.google-task-checkbox {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--muted-ink);
+  border-radius: 4px;
+}
+
+.tasks-skeleton-checkbox {
+  border-color: transparent;
+  background: linear-gradient(
+    90deg,
+    rgb(38 61 61 / 8%) 25%,
+    rgb(38 61 61 / 16%) 50%,
+    rgb(38 61 61 / 8%) 75%
+  );
+  background-size: 200% 100%;
+  animation: calendar-shimmer 1.4s ease-in-out infinite;
+}
+
+.tasks-skeleton-details {
+  display: grid;
+  gap: 5px;
+}
+
+.tasks-skeleton-title {
+  width: 78%;
+}
+
+.tasks-skeleton-list {
+  width: 44%;
+  height: 6px;
+}
+
+.tasks-skeleton-due {
+  width: 48px;
+}
+
+.google-tasks-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+  list-style: none;
+}
+
+.google-task {
+  display: grid;
+  min-height: 46px;
+  align-items: center;
+  padding: 6px 0 6px 2px;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.google-task-details {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.google-task-details > span,
+.google-task-details > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.google-task-details > span {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.google-task-details > small,
+.google-task-due {
+  color: var(--muted-ink);
+  font-size: 11px;
+}
+
+.google-task-due {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+

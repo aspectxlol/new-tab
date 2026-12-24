@@ -1,0 +1,162 @@
+.note-title {
+  display: flex;
+  min-height: 25px;
+  align-items: center;
+  gap: 8px;
+}
+
+.note-spark {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.save-state {
+  margin-left: auto;
+  color: var(--muted-ink);
+  font-size: 11px;
+}
+
+.note-section textarea {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 5px;
+  padding: 9px 0;
+  resize: vertical;
+  border: 0;
+  border-bottom: 1px dashed rgb(38 61 61 / 23%);
+  border-radius: 0;
+  color: var(--ink);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.note-section textarea:focus-visible {
+  border-bottom-style: solid;
+}
+
+.footer {
+  display: flex;
+  width: min(100%, 880px);
+  margin-top: auto;
+  padding: 16px 0 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted-ink);
+  font-size: 11px;
+}
+
+.footer-stamp {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.footer-status {
+  flex: 1;
+  text-align: right;
+}
+
+.link-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 26px;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--surface-elevated);
+  box-shadow: 0 24px 90px rgb(27 43 39 / 30%);
+}
+
+.link-dialog::backdrop {
+  background: rgb(26 39 38 / 42%);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.dialog-kicker {
+  margin-bottom: 7px;
+  font-size: 11px;
+}
+
+.dialog-heading h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  letter-spacing: -.06em;
+}
+
+.dialog-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.dialog-close:hover {
+  background: rgb(38 61 61 / 8%);
+}
+
+.link-dialog label {
+  display: block;
+  margin: 15px 0 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.link-dialog input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--surface-input);
+  font-size: 13px;
+}
+
+.dialog-error {
+  min-height: 18px;
+  margin: 8px 0 4px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.dialog-submit {
+  width: 100%;
+  min-height: 45px;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--on-ink);
+  background: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 180ms ease;
+}
+
+.dialog-submit:hover {
+  background: #3c5b52;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+

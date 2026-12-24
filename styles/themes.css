@@ -1,0 +1,175 @@
+.app-shell[data-sky="dawn"] {
+  --page: #e7e1dc;
+  --sky-top: #9fa8bd;
+  --sky-low: #e6c6bc;
+  --sun: #f7deb3;
+  --hill-back: #b2b8ad;
+  --hill-front: #8f9e95;
+  --ground: #7f948e;
+}
+
+.app-shell[data-sky="morning"] {
+  --page: #f1e2cf;
+  --sky-top: #e8a98b;
+  --sky-low: #f4d0a1;
+  --sun: #f5c45b;
+  --hill-back: #c2cba8;
+  --hill-front: #a5b18c;
+  --ground: #9aaf9c;
+}
+
+.app-shell[data-sky="day"] {
+  --page: #e5e9d8;
+  --sky-top: #89b7b2;
+  --sky-low: #c6d9bd;
+  --sun: #f3da87;
+  --hill-back: #bcc8a0;
+  --hill-front: #95ad92;
+  --ground: #9aaf9c;
+}
+
+.app-shell[data-sky="evening"] {
+  --page: #eed9c5;
+  --sky-top: #bd8290;
+  --sky-low: #edb27f;
+  --sun: #f5cc83;
+  --hill-back: #c4a0a5;
+  --hill-front: #a4b2aa;
+  --ground: #9aaf9c;
+}
+
+.app-shell[data-sky="night"] {
+  color-scheme: dark;
+  --ink: #e9e3ce;
+  --muted-ink: #c4c6b0;
+  --accent: #f0a480;
+  --on-ink: #1e2f36;
+  --page: #293d4b;
+  --highlight: #e8c175;
+  --line: rgb(233 227 206 / 26%);
+  --surface-control: rgb(36 57 67 / 76%);
+  --surface-control-hover: rgb(50 75 84 / 94%);
+  --surface-elevated: #223440;
+  --surface-input: #1b2a34;
+  --sky-top: #344b67;
+  --sky-low: #566a7b;
+  --sun: #ece1b7;
+  --hill-back: #66756f;
+  --hill-front: #4d6864;
+  --ground: #354e50;
+}
+
+.app-shell[data-sky="night"] .search-form,
+.app-shell[data-sky="night"] .shortcut-link {
+  border-color: rgb(233 227 206 / 24%);
+  background: var(--surface-control);
+}
+
+.app-shell[data-sky="night"] .calendar-mark,
+.app-shell[data-sky="night"] .tasks-mark,
+.app-shell[data-sky="night"] .calendar-connect {
+  border-color: rgb(233 227 206 / 24%);
+  background-color: var(--surface-control);
+}
+
+.app-shell[data-sky="night"] .calendar-connect:hover,
+.app-shell[data-sky="night"] .sky-button:hover,
+.app-shell[data-sky="night"] .calendar-picker-trigger:hover,
+.app-shell[data-sky="night"] .calendar-picker[open]>.calendar-picker-trigger,
+.app-shell[data-sky="night"] .shortcut-link:hover {
+  background-color: var(--surface-control-hover);
+}
+
+.app-shell[data-sky="night"] .search-submit {
+  color: #fff7e7;
+  background: #456b5c;
+}
+
+.app-shell[data-sky="night"] .search-submit:hover {
+  background: #557d6c;
+}
+
+.app-shell[data-sky="night"] .search-engine-trigger:hover,
+.app-shell[data-sky="night"] .search-engine-trigger[aria-expanded="true"],
+.app-shell[data-sky="night"] .search-engine-option:hover,
+.app-shell[data-sky="night"] .search-engine-option[aria-selected="true"],
+.app-shell[data-sky="night"] .text-button:hover,
+.app-shell[data-sky="night"] .text-button[aria-pressed="true"],
+.app-shell[data-sky="night"] .calendar-action:hover,
+.app-shell[data-sky="night"] .calendar-picker-toolbar button:hover,
+.app-shell[data-sky="night"] .calendar-picker-list label:hover,
+.app-shell[data-sky="night"] .dialog-close:hover {
+  background: rgb(233 227 206 / 10%);
+}
+
+.app-shell[data-sky="night"] .add-link {
+  border-color: rgb(233 227 206 / 44%);
+}
+
+.app-shell[data-sky="night"] .search-form input,
+.app-shell[data-sky="night"] .note-section textarea {
+  color: var(--ink);
+}
+
+.app-shell[data-sky="night"] .search-form input::placeholder,
+.app-shell[data-sky="night"] .note-section textarea::placeholder {
+  color: var(--muted-ink);
+}
+
+.app-shell[data-sky="night"] .dialog-submit:hover {
+  background: #f5f0df;
+}
+
+.app-shell[data-sky="night"] .search-form:focus-within {
+  border-color: rgb(233 227 206 / 52%);
+  box-shadow: 0 12px 35px rgb(10 18 24 / 26%), 0 0 0 3px rgb(233 227 206 / 12%);
+}
+
+.app-shell[data-sky="night"] .topbar-shell.is-stuck .topbar-bar {
+  box-shadow: 0 6px 24px rgb(10 18 24 / 28%);
+}
+
+.app-shell[data-sky="night"] .landscape::before {
+  opacity: .15;
+}
+
+.app-shell[data-sky="night"] .cloud {
+  background: rgb(230 229 206 / 24%);
+}
+
+.app-shell[data-sky="night"] .greenhouse {
+  border-color: rgb(233 227 206 / 42%);
+}
+
+.app-shell[data-sky="night"] .greenhouse-frame,
+.app-shell[data-sky="night"] .greenhouse-glass::before {
+  background: rgb(233 227 206 / 34%);
+}
+
+.app-shell[data-sky="night"] .greenhouse-door {
+  border-color: rgb(233 227 206 / 34%);
+}
+
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    transform: scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #263d3d;
+  --muted-ink: #53635a;
+  --accent: #9e4130;
+  --on-ink: #fff8e9;
+  --page: #f3eadc;
+  --highlight: #f6c45b;
+  --line: rgb(38 61 61 / 18%);
+  --surface-control: rgb(255 251 241 / 60%);
+  --surface-control-hover: rgb(255 251 241 / 92%);
+  --surface-elevated: #f8f0e2;
+  --surface-input: #fffaf0;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shape: var(--radius-lg);
+  --topbar-height: 80px;
+  --z-bg: -1;
+  --z-grain: 1;
+  --z-popover: 20;
+  --z-navbar: 30;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--topbar-height) + 12px);
+}
+
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  transition: background-color 800ms ease, color 500ms ease;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--page);
+  transition: background-color 800ms ease, color 500ms ease;
+}
+
